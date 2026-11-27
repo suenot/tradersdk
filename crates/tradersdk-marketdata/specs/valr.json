@@ -1,0 +1,15 @@
+{
+  "exchange": "valr",
+  "cmc": "valr",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.valr.com/v1/public/marketsummary",
+      "shape": "objects",
+      "symbol": "currencyPair",
+      "last": "lastTradedPrice",
+      "base_vol": "baseVolume",
+      "quote_vol": "quoteVolume"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "exchange": "azbit",
+  "cmc": "azbit",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://data.azbit.com/api/tickers",
+      "shape": "objects",
+      "symbol": "currencyPairCode",
+      "last": "price",
+      "quote_vol": "volume24h",
+      "note": "volume24h is in the quote currency"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "exchange": "digifinex",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://openapi.digifinex.com/v3/trades?symbol={symbol}&limit=100",
+        "root": "data",
+        "shape": "objects",
+        "id": "id",
+        "ts": "date",
+        "ts_unit": "s",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "type",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 100
+      },
+      "book": {
+        "url": "https://openapi.digifinex.com/v3/order_book?symbol={symbol}&limit=50",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "date",
+        "ts_unit": "s",
+        "limit": 50
+      }
+    }
+  ]
+}

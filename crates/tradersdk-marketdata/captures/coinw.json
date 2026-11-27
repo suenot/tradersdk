@@ -1,0 +1,37 @@
+{
+  "exchange": "coinw",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.coinw.com/api/v1/public?command=returnTradeHistory&symbol={symbol}",
+        "root": "data",
+        "shape": "objects",
+        "id": "id",
+        "ts": "time",
+        "ts_unit": "iso",
+        "ts_utc_offset_s": 28800,
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "type",
+        "side_map": {
+          "BUY": "buy",
+          "SELL": "sell"
+        },
+        "note": "time is naive local time, taken as UTC+8 (matches the server clock)"
+      },
+      "book": {
+        "url": "https://api.coinw.com/api/v1/public?command=returnOrderBook&symbol={symbol}&size=20",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "limit": 20,
+        "note": "no book time: ts_us is the fetch time"
+      }
+    }
+  ]
+}

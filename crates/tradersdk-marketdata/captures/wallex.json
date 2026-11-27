@@ -1,0 +1,34 @@
+{
+  "exchange": "wallex",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.wallex.ir/v1/trades?symbol={symbol}",
+        "root": "result.latestTrades",
+        "shape": "objects",
+        "ts": "timestamp",
+        "ts_unit": "iso",
+        "price": "price",
+        "size": "quantity",
+        "size_unit": "base",
+        "side": "isBuyOrder",
+        "side_map": {
+          "true": "buy",
+          "false": "sell"
+        },
+        "note": "no trade id, no limit parameter; isBuyOrder true = taker bought"
+      },
+      "book": {
+        "url": "https://api.wallex.ir/v1/depth?symbol={symbol}",
+        "root": "result",
+        "bids": "bid",
+        "asks": "ask",
+        "level_shape": "objects",
+        "price": "price",
+        "size": "quantity",
+        "note": "no book time: ts_us is the fetch time"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "exchange": "binance-us",
+  "cmc": "binance-us",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.binance.us/api/v3/ticker/24hr",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "volume",
+      "quote_vol": "quoteVolume"
+    }
+  ]
+}

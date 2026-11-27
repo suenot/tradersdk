@@ -1,0 +1,65 @@
+{
+  "exchange": "gate",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.gateio.ws/api/v4/spot/trades?currency_pair={symbol}&limit=1000",
+        "shape": "objects",
+        "id": "id",
+        "ts": "create_time_ms",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 1000,
+        "note": "create_time_ms is a fractional string"
+      },
+      "book": {
+        "url": "https://api.gateio.ws/api/v4/spot/order_book?currency_pair={symbol}&limit=50",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "current",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "limit up to 100"
+      }
+    },
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://api.gateio.ws/api/v4/futures/usdt/trades?contract={symbol}&limit=1000",
+        "shape": "objects",
+        "id": "id",
+        "ts": "create_time",
+        "ts_unit": "s",
+        "price": "price",
+        "size": "size",
+        "size_unit": "contracts",
+        "side_from_size_sign": true,
+        "limit": 1000,
+        "note": "size is signed contracts (positive = taker buy); contract size differs per contract (quanto_multiplier); flagged, not converted"
+      },
+      "book": {
+        "url": "https://api.gateio.ws/api/v4/futures/usdt/order_book?contract={symbol}&limit=50",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "objects",
+        "price": "p",
+        "size": "s",
+        "ts": "current_us",
+        "ts_unit": "us",
+        "limit": 50,
+        "note": "sizes are contracts"
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "exchange": "lbank",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.lbank.info/v2/trades.do?symbol={symbol}&size=600",
+        "root": "data",
+        "shape": "objects",
+        "id": "tid",
+        "ts": "date_ms",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "type",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 600
+      },
+      "book": {
+        "url": "https://api.lbank.info/v2/depth.do?symbol={symbol}&size=60&merge=0",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 60,
+        "note": "size 1 to 60"
+      }
+    },
+    {
+      "market": "swap",
+      "book": {
+        "url": "https://lbkperp.lbank.com/cfd/openApi/v1/pub/marketOrder?symbol={symbol}&depth=50",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "objects",
+        "price": "price",
+        "size": "volume",
+        "limit": 50,
+        "note": "no book time: ts_us is the fetch time; no public trades endpoint found (the guessed /pub/trades answers 403)"
+      }
+    }
+  ]
+}

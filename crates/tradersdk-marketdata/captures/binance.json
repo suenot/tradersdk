@@ -1,0 +1,97 @@
+{
+  "exchange": "binance",
+  "markets": [
+    {
+      "market": "spot",
+      "match": {
+        "ticker_url_contains": "api.binance.com"
+      },
+      "trades": {
+        "url": "https://api.binance.com/api/v3/trades?symbol={symbol}&limit=1000",
+        "shape": "objects",
+        "id": "id",
+        "ts": "time",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "qty",
+        "size_unit": "base",
+        "side": "isBuyerMaker",
+        "buyer_maker_bool": true,
+        "limit": 1000
+      },
+      "book": {
+        "url": "https://api.binance.com/api/v3/depth?symbol={symbol}&limit=100",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "limit": 100,
+        "note": "no book time in the answer: ts_us is the fetch time; limit up to 5000 (weight grows)"
+      }
+    },
+    {
+      "market": "swap",
+      "match": {
+        "ticker_url_contains": "fapi.binance.com"
+      },
+      "trades": {
+        "url": "https://fapi.binance.com/fapi/v1/trades?symbol={symbol}&limit=1000",
+        "shape": "objects",
+        "id": "id",
+        "ts": "time",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "qty",
+        "size_unit": "base",
+        "side": "isBuyerMaker",
+        "buyer_maker_bool": true,
+        "limit": 1000
+      },
+      "book": {
+        "url": "https://fapi.binance.com/fapi/v1/depth?symbol={symbol}&limit=100",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "T",
+        "ts_unit": "ms",
+        "limit": 100,
+        "note": "limit must be 5, 10, 20, 50, 100, 500 or 1000"
+      }
+    },
+    {
+      "market": "swap",
+      "match": {
+        "ticker_url_contains": "dapi.binance.com"
+      },
+      "trades": {
+        "url": "https://dapi.binance.com/dapi/v1/trades?symbol={symbol}&limit=1000",
+        "shape": "objects",
+        "id": "id",
+        "ts": "time",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "baseQty",
+        "size_unit": "base",
+        "side": "isBuyerMaker",
+        "buyer_maker_bool": true,
+        "limit": 1000,
+        "note": "coin-margined: qty is contracts (USD), baseQty is the base size"
+      },
+      "book": {
+        "url": "https://dapi.binance.com/dapi/v1/depth?symbol={symbol}&limit=100",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "T",
+        "ts_unit": "ms",
+        "limit": 100,
+        "note": "book sizes are contracts (USD notional per contract)"
+      }
+    }
+  ]
+}

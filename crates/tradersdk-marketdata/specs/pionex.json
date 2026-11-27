@@ -1,0 +1,16 @@
+{
+  "exchange": "pionex",
+  "cmc": "pionex",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.pionex.com/api/v1/market/tickers",
+      "root": "data.tickers",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "close",
+      "base_vol": "volume",
+      "quote_vol": "amount"
+    }
+  ]
+}

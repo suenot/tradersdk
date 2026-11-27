@@ -1,0 +1,15 @@
+{
+  "exchange": "bigone",
+  "cmc": "bigone",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://big.one/api/v3/asset_pairs/tickers",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "asset_pair_name",
+      "last": "close",
+      "base_vol": "volume"
+    }
+  ]
+}

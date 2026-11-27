@@ -1,0 +1,16 @@
+{
+  "exchange": "p2pb2b",
+  "cmc": "p2b",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.p2pb2b.com/api/v2/public/tickers",
+      "root": "result",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "ticker.last",
+      "base_vol": "ticker.vol",
+      "quote_vol": "ticker.deal"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "exchange": "korbit",
+  "cmc": "korbit",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.korbit.co.kr/v2/tickers",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "close",
+      "base_vol": "volume",
+      "quote_vol": "quoteVolume"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "exchange": "pionex",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.pionex.com/api/v1/market/trades?symbol={symbol}&limit=100",
+        "root": "data.trades",
+        "shape": "objects",
+        "id": "tradeId",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "size",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "BUY": "buy",
+          "SELL": "sell"
+        },
+        "limit": 100,
+        "note": "limit up to 500"
+      },
+      "book": {
+        "url": "https://api.pionex.com/api/v1/market/depth?symbol={symbol}&limit=50",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "updateTime",
+        "ts_unit": "ms",
+        "limit": 50
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "exchange": "woox",
+  "markets": [
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://api.woox.io/v3/public/marketTrades?symbol={symbol}&limit=100",
+        "root": "data.rows",
+        "shape": "objects",
+        "ts": "executedTimestamp",
+        "ts_unit": "ms",
+        "price": "executedPrice",
+        "size": "executedQuantity",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "BUY": "buy",
+          "SELL": "sell"
+        },
+        "limit": 100,
+        "note": "trades only: the public book answer is a stale sparse snapshot (about an hour old, far from the market); no trade id"
+      }
+    }
+  ]
+}

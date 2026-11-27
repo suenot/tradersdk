@@ -1,0 +1,16 @@
+{
+  "exchange": "bithumb",
+  "cmc": "bithumb",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.bithumb.com/public/ticker/ALL_KRW",
+      "root": "data",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "closing_price",
+      "base_vol": "units_traded_24H",
+      "quote_vol": "acc_trade_value_24H"
+    }
+  ]
+}

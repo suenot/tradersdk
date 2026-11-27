@@ -1,0 +1,19 @@
+{
+  "exchange": "luno",
+  "markets": [
+    {
+      "market": "spot",
+      "book": {
+        "url": "https://api.luno.com/api/1/orderbook_top?pair={symbol}",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "objects",
+        "price": "price",
+        "size": "volume",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "note": "book only: the trades answer is null unless a since parameter within the last 24 h is sent, which a fixed URL cannot do; top 100 levels"
+      }
+    }
+  ]
+}

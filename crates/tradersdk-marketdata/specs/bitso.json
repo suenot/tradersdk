@@ -1,0 +1,15 @@
+{
+  "exchange": "bitso",
+  "cmc": "bitso",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.bitso.com/api/v3/ticker",
+      "root": "payload",
+      "shape": "objects",
+      "symbol": "book",
+      "last": "last",
+      "base_vol": "volume"
+    }
+  ]
+}

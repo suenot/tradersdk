@@ -1,0 +1,72 @@
+{
+  "exchange": "okx",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://www.okx.com/api/v5/market/trades?instId={symbol}&limit=500",
+        "root": "data",
+        "shape": "objects",
+        "id": "tradeId",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "price": "px",
+        "size": "sz",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 500
+      },
+      "book": {
+        "url": "https://www.okx.com/api/v5/market/books?instId={symbol}&sz=50",
+        "root": "data.0",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "sz up to 400"
+      }
+    },
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://www.okx.com/api/v5/market/trades?instId={symbol}&limit=500",
+        "root": "data",
+        "shape": "objects",
+        "id": "tradeId",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "price": "px",
+        "size": "sz",
+        "size_unit": "contracts",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 500,
+        "note": "sz is contracts; contract value differs per instrument (BTC-USDT-SWAP is 0.01 BTC); flagged, not converted"
+      },
+      "book": {
+        "url": "https://www.okx.com/api/v5/market/books?instId={symbol}&sz=50",
+        "root": "data.0",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "sz up to 400; sizes are contracts"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "exchange": "gmo-coin",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.coin.z.com/public/v1/ticker",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "last",
+      "base_vol": "volume",
+      "note": "spot and leverage symbols in one list"
+    }
+  ]
+}

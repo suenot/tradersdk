@@ -1,0 +1,387 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tradersdk.com/schemas/marketdata/capture-spec.schema.json",
+  "title": "tradersdk-marketdata capture spec",
+  "description": "One file per exchange: where to fetch the recent trades and the order book of ONE instrument over public REST, and where price, size, time and side sit in the JSON answers. {symbol} is the same symbol string the ticker spec of that exchange returns. Time is normalized to integer microseconds, the trade side is the taker side.",
+  "type": "object",
+  "required": [
+    "exchange",
+    "markets"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "exchange": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exchange id, lowercase, same as the file name and the ticker spec."
+    },
+    "note": {
+      "type": "string",
+      "description": "Free text for humans."
+    },
+    "markets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/market"
+      }
+    }
+  },
+  "$defs": {
+    "path": {
+      "type": "string",
+      "description": "Dot-separated path. A numeric segment indexes an array (\"2\", \"c.0\"). The segment \"*\" takes the first array or object entry of an object (a key that changes per request, such as a Kraken pair name) or the first element of an array. In shape \"map\" the path \"$key\" (id only) takes the map key. The empty string means the node itself."
+    },
+    "market": {
+      "type": "object",
+      "required": [
+        "market"
+      ],
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "trades"
+          ]
+        },
+        {
+          "required": [
+            "book"
+          ]
+        }
+      ],
+      "properties": {
+        "market": {
+          "enum": [
+            "spot",
+            "swap"
+          ]
+        },
+        "match": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Binds this entry to one ticker spec entry when the exchange has several of the same market kind.",
+          "properties": {
+            "ticker_url_contains": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The ticker spec URL must contain this text."
+            }
+          }
+        },
+        "symbol_transform": {
+          "type": "string",
+          "pattern": "^\\s*(lower|upper|strip_separators|dash_to_underscore|underscore_to_dash|slash_to_underscore|reverse_pair)(\\s*,\\s*(lower|upper|strip_separators|dash_to_underscore|underscore_to_dash|slash_to_underscore|reverse_pair))*\\s*$",
+          "description": "Comma separated steps applied in order to the ticker symbol before it goes into {symbol}: lower, upper, strip_separators (removes / - _ :), dash_to_underscore, underscore_to_dash, slash_to_underscore, reverse_pair (THB_USDT becomes USDT_THB). Keep the list tiny; the slash is kept as is in a URL path."
+        },
+        "trades": {
+          "$ref": "#/$defs/trades"
+        },
+        "book": {
+          "$ref": "#/$defs/book"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "trades": {
+      "type": "object",
+      "required": [
+        "url",
+        "ts",
+        "price",
+        "size"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "URL with the {symbol} placeholder (percent-encoded when substituted, the slash stays). A POST may carry the placeholder in the body instead."
+        },
+        "method": {
+          "enum": [
+            "GET",
+            "POST",
+            "get",
+            "post"
+          ],
+          "description": "GET (default) or POST."
+        },
+        "body": {
+          "type": "string",
+          "description": "POST body (a JSON string); {symbol} is substituted raw."
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Extra request headers; the {symbol} placeholder is substituted raw."
+        },
+        "root": {
+          "$ref": "#/$defs/path",
+          "description": "Path to the rows; default: the whole document. \"*\" works as a path segment."
+        },
+        "shape": {
+          "enum": [
+            "objects",
+            "arrays",
+            "map"
+          ],
+          "default": "objects",
+          "description": "objects: array of objects. arrays: array of arrays (paths are column indexes). map: object whose entries are the rows (use \"$key\" as id)."
+        },
+        "flatten": {
+          "$ref": "#/$defs/path",
+          "description": "The root rows are groups (HTX): path inside each root row to the real trades array; they are flattened in order."
+        },
+        "id": {
+          "$ref": "#/$defs/path",
+          "description": "Trade id; the id is an empty string when absent."
+        },
+        "ts": {
+          "$ref": "#/$defs/path",
+          "description": "Execution time."
+        },
+        "ts_unit": {
+          "enum": [
+            "s",
+            "ms",
+            "us",
+            "ns",
+            "iso"
+          ],
+          "default": "ms",
+          "description": "Unit of the time field. iso is RFC 3339 text (T or a space, up to 9 fraction digits, Z / +hh:mm / +hhmm, or no zone)."
+        },
+        "ts_utc_offset_s": {
+          "type": "integer",
+          "description": "Seconds a zone-less ISO timestamp is ahead of UTC (UTC+8 = 28800, KST = 32400). Ignored for other forms."
+        },
+        "price": {
+          "$ref": "#/$defs/path"
+        },
+        "size": {
+          "$ref": "#/$defs/path"
+        },
+        "size_unit": {
+          "enum": [
+            "base",
+            "quote",
+            "contracts"
+          ],
+          "default": "base",
+          "description": "quote is converted to base with the trade price. contracts is multiplied by contract_size; without it the size is kept as contracts and the result is flagged."
+        },
+        "contract_size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Base units per contract (size_unit contracts)."
+        },
+        "side": {
+          "$ref": "#/$defs/path",
+          "description": "Path of the side field."
+        },
+        "side_map": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "description": "Value text to the TAKER side. Numbers and bools are matched as text (\"1\", \"true\"). Without a map buy / b and sell / s in any case are understood; anything else is unknown."
+        },
+        "buyer_maker_bool": {
+          "type": "boolean",
+          "default": false,
+          "description": "The side field is a Binance-style isBuyerMaker bool: true means the taker sold. Needs side."
+        },
+        "side_from_size_sign": {
+          "type": "boolean",
+          "default": false,
+          "description": "The side is the sign of the size (positive buy, negative sell); the size is stored as an absolute value."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Most trades the endpoint returns per call."
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "if": {
+        "properties": {
+          "buyer_maker_bool": {
+            "const": true
+          }
+        },
+        "required": [
+          "buyer_maker_bool"
+        ]
+      },
+      "then": {
+        "required": [
+          "side"
+        ]
+      }
+    },
+    "book": {
+      "type": "object",
+      "required": [
+        "url",
+        "bids"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "asks"
+          ],
+          "not": {
+            "required": [
+              "split_by"
+            ]
+          }
+        },
+        {
+          "required": [
+            "split_by"
+          ],
+          "not": {
+            "required": [
+              "asks"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "URL with the {symbol} placeholder."
+        },
+        "method": {
+          "enum": [
+            "GET",
+            "POST",
+            "get",
+            "post"
+          ],
+          "description": "GET (default) or POST."
+        },
+        "body": {
+          "type": "string",
+          "description": "POST body (a JSON string); {symbol} is substituted raw."
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Extra request headers; the {symbol} placeholder is substituted raw."
+        },
+        "root": {
+          "$ref": "#/$defs/path",
+          "description": "Path to the node that holds the sides; default: the whole document."
+        },
+        "bids": {
+          "$ref": "#/$defs/path",
+          "description": "Bid side array (below root). With split_by: the one mixed array of both sides (empty string = the root itself)."
+        },
+        "asks": {
+          "$ref": "#/$defs/path",
+          "description": "Ask side array. Omit it when split_by is set."
+        },
+        "level_shape": {
+          "enum": [
+            "arrays",
+            "objects",
+            "flat"
+          ],
+          "default": "arrays",
+          "description": "arrays: each level is [price, size, ...]. objects: each level is an object. flat: one array [p1, s1, p2, s2, ...]."
+        },
+        "price": {
+          "$ref": "#/$defs/path",
+          "description": "Price key or index; default \"0\". Ignored for flat."
+        },
+        "size": {
+          "$ref": "#/$defs/path",
+          "description": "Size key or index; default \"1\". Ignored for flat."
+        },
+        "bid_price": {
+          "$ref": "#/$defs/path",
+          "description": "Per-side override for rows that carry both sides (Upbit, Bithumb)."
+        },
+        "bid_size": {
+          "$ref": "#/$defs/path"
+        },
+        "ask_price": {
+          "$ref": "#/$defs/path"
+        },
+        "ask_size": {
+          "$ref": "#/$defs/path"
+        },
+        "split_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One mixed array of levels: \"sign\" (positive size is a bid, negative an ask, Bitfinex) or the path of a side field, compared with bid_tag and ask_tag (bool values compare as \"true\" / \"false\")."
+        },
+        "bid_tag": {
+          "type": "string",
+          "description": "Field value that marks a bid (split_by a field)."
+        },
+        "ask_tag": {
+          "type": "string",
+          "description": "Field value that marks an ask (split_by a field)."
+        },
+        "ts": {
+          "$ref": "#/$defs/path",
+          "description": "Book time (below root). Absent: the fetch time is used."
+        },
+        "ts_unit": {
+          "enum": [
+            "s",
+            "ms",
+            "us",
+            "ns",
+            "iso"
+          ],
+          "default": "ms",
+          "description": "Unit of the time field. iso is RFC 3339 text (T or a space, up to 9 fraction digits, Z / +hh:mm / +hhmm, or no zone)."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Deepest side the call returns, or the most the endpoint accepts (levels)."
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "if": {
+        "required": [
+          "split_by"
+        ],
+        "properties": {
+          "split_by": {
+            "not": {
+              "const": "sign"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "bid_tag",
+          "ask_tag"
+        ]
+      }
+    }
+  }
+}

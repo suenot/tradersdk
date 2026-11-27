@@ -1,0 +1,15 @@
+{
+  "exchange": "bitvavo",
+  "cmc": "bitvavo",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.bitvavo.com/v2/ticker/24h",
+      "shape": "objects",
+      "symbol": "market",
+      "last": "last",
+      "base_vol": "volume",
+      "quote_vol": "volumeQuote"
+    }
+  ]
+}

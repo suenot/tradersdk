@@ -1,0 +1,14 @@
+{
+  "exchange": "wazirx",
+  "cmc": "wazirx",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.wazirx.com/sapi/v1/tickers/24hr",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "volume"
+    }
+  ]
+}

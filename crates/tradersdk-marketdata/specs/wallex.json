@@ -1,0 +1,15 @@
+{
+  "exchange": "wallex",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.wallex.ir/v1/markets",
+      "root": "result.symbols",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "stats.lastPrice",
+      "base_vol": "stats.24h_volume",
+      "quote_vol": "stats.24h_quoteVolume"
+    }
+  ]
+}

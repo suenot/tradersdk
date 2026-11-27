@@ -1,0 +1,41 @@
+{
+  "exchange": "hyperliquid",
+  "markets": [
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://api.hyperliquid.xyz/info",
+        "method": "POST",
+        "body": "{\"type\":\"recentTrades\",\"coin\":\"{symbol}\"}",
+        "shape": "objects",
+        "id": "tid",
+        "ts": "time",
+        "ts_unit": "ms",
+        "price": "px",
+        "size": "sz",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "B": "buy",
+          "A": "sell"
+        },
+        "limit": 10,
+        "note": "undocumented info type recentTrades; returns the latest few trades only"
+      },
+      "book": {
+        "url": "https://api.hyperliquid.xyz/info",
+        "method": "POST",
+        "body": "{\"type\":\"l2Book\",\"coin\":\"{symbol}\"}",
+        "bids": "levels.0",
+        "asks": "levels.1",
+        "level_shape": "objects",
+        "price": "px",
+        "size": "sz",
+        "ts": "time",
+        "ts_unit": "ms",
+        "limit": 20,
+        "note": "20 levels per side"
+      }
+    }
+  ]
+}

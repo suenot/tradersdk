@@ -1,0 +1,36 @@
+{
+  "exchange": "bitbank",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://public.bitbank.cc/{symbol}/transactions",
+        "root": "data.transactions",
+        "shape": "objects",
+        "id": "transaction_id",
+        "ts": "executed_at",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        }
+      },
+      "book": {
+        "url": "https://public.bitbank.cc/{symbol}/depth",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "note": "about 200 levels per side"
+      }
+    }
+  ]
+}

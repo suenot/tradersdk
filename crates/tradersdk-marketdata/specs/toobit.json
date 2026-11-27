@@ -1,0 +1,24 @@
+{
+  "exchange": "toobit",
+  "cmc": "toobit",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.toobit.com/quote/v1/ticker/24hr",
+      "shape": "objects",
+      "symbol": "s",
+      "last": "c",
+      "base_vol": "v",
+      "quote_vol": "qv"
+    },
+    {
+      "market": "swap",
+      "url": "https://api.toobit.com/quote/v1/contract/ticker/24hr",
+      "shape": "objects",
+      "symbol": "s",
+      "last": "c",
+      "quote_vol": "qv",
+      "note": "v is contracts (size differs per symbol); qv is quote; base derived"
+    }
+  ]
+}

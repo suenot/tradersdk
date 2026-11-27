@@ -1,0 +1,75 @@
+{
+  "exchange": "deepcoin",
+  "markets": [
+    {
+      "market": "spot",
+      "match": {
+        "ticker_url_contains": "instType=SPOT"
+      },
+      "trades": {
+        "url": "https://api.deepcoin.com/deepcoin/market/trades?instId={symbol}&limit=100&productGroup=Spot",
+        "root": "data",
+        "shape": "objects",
+        "id": "tradeId",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "price": "px",
+        "size": "sz",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 100,
+        "note": "every trade appears twice, once as buy and once as sell with the same id: side is unreliable, dedupe by id"
+      },
+      "book": {
+        "url": "https://api.deepcoin.com/deepcoin/market/books?instId={symbol}&sz=50",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "limit": 50,
+        "note": "no book time: ts_us is the fetch time"
+      }
+    },
+    {
+      "market": "swap",
+      "match": {
+        "ticker_url_contains": "instType=SWAP"
+      },
+      "trades": {
+        "url": "https://api.deepcoin.com/deepcoin/market/trades?instId={symbol}&limit=100&productGroup=SwapU",
+        "root": "data",
+        "shape": "objects",
+        "id": "tradeId",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "price": "px",
+        "size": "sz",
+        "size_unit": "contracts",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 100,
+        "note": "every trade appears twice with both sides: side is unreliable, dedupe by id; size is contracts, flagged; productGroup SwapU covers USDT swaps only"
+      },
+      "book": {
+        "url": "https://api.deepcoin.com/deepcoin/market/books?instId={symbol}&sz=50",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "limit": 50,
+        "note": "sizes are contracts; no book time: ts_us is the fetch time"
+      }
+    }
+  ]
+}

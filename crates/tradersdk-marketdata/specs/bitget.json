@@ -1,0 +1,26 @@
+{
+  "exchange": "bitget",
+  "cmc": "bitget",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.bitget.com/api/v2/spot/market/tickers",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPr",
+      "base_vol": "baseVolume",
+      "quote_vol": "quoteVolume"
+    },
+    {
+      "market": "swap",
+      "url": "https://api.bitget.com/api/v2/mix/market/tickers?productType=USDT-FUTURES",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPr",
+      "base_vol": "baseVolume",
+      "quote_vol": "quoteVolume"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "exchange": "p2pb2b",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.p2pb2b.com/api/v2/public/history?market={symbol}&lastId=0&limit=100",
+        "root": "result",
+        "shape": "objects",
+        "id": "id",
+        "ts": "time",
+        "ts_unit": "s",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "type",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 100
+      },
+      "book": {
+        "url": "https://api.p2pb2b.com/api/v2/public/depth/result?market={symbol}&limit=50",
+        "bids": "result.bids",
+        "asks": "result.asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "current_time",
+        "ts_unit": "s",
+        "limit": 50,
+        "note": "time is the server time of the answer"
+      }
+    }
+  ]
+}

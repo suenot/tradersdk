@@ -1,0 +1,25 @@
+{
+  "exchange": "okx",
+  "cmc": "okx",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://www.okx.com/api/v5/market/tickers?instType=SPOT",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "instId",
+      "last": "last",
+      "base_vol": "vol24h",
+      "quote_vol": "volCcy24h"
+    },
+    {
+      "market": "swap",
+      "url": "https://www.okx.com/api/v5/market/tickers?instType=SWAP",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "instId",
+      "last": "last",
+      "base_vol": "volCcy24h"
+    }
+  ]
+}

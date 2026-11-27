@@ -1,0 +1,16 @@
+{
+  "exchange": "coinstore",
+  "cmc": "coinstore",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.coinstore.com/api/v1/market/tickers",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "close",
+      "base_vol": "volume",
+      "quote_vol": "amount"
+    }
+  ]
+}

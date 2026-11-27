@@ -1,0 +1,36 @@
+{
+  "exchange": "gmo-coin",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.coin.z.com/public/v1/trades?symbol={symbol}&page=1&count=100",
+        "root": "data.list",
+        "shape": "objects",
+        "ts": "timestamp",
+        "ts_unit": "iso",
+        "price": "price",
+        "size": "size",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "BUY": "buy",
+          "SELL": "sell"
+        },
+        "limit": 100,
+        "note": "no trade id"
+      },
+      "book": {
+        "url": "https://api.coin.z.com/public/v1/orderbooks?symbol={symbol}",
+        "bids": "data.bids",
+        "asks": "data.asks",
+        "level_shape": "objects",
+        "price": "price",
+        "size": "size",
+        "ts": "responsetime",
+        "ts_unit": "iso",
+        "note": "full book; time is the response time"
+      }
+    }
+  ]
+}

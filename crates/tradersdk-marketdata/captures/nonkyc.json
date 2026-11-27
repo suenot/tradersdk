@@ -1,0 +1,35 @@
+{
+  "exchange": "nonkyc",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.nonkyc.io/api/v2/market/trades?symbol={symbol}&limit=100",
+        "shape": "objects",
+        "id": "id",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "baseVolume",
+        "size_unit": "base",
+        "side": "type",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 100
+      },
+      "book": {
+        "url": "https://api.nonkyc.io/api/v2/orderbook?ticker_id={symbol}&depth=50",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 50
+      }
+    }
+  ]
+}

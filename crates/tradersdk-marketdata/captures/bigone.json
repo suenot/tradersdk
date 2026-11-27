@@ -1,0 +1,36 @@
+{
+  "exchange": "bigone",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://big.one/api/v3/asset_pairs/{symbol}/trades",
+        "root": "data",
+        "shape": "objects",
+        "id": "id",
+        "ts": "created_at",
+        "ts_unit": "iso",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "taker_side",
+        "side_map": {
+          "ASK": "sell",
+          "BID": "buy"
+        },
+        "note": "about 200 trades, no limit parameter used"
+      },
+      "book": {
+        "url": "https://big.one/api/v3/asset_pairs/{symbol}/depth?limit=50",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "objects",
+        "price": "price",
+        "size": "quantity",
+        "limit": 50,
+        "note": "no book time: ts_us is the fetch time"
+      }
+    }
+  ]
+}

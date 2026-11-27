@@ -1,0 +1,37 @@
+{
+  "exchange": "phemex",
+  "markets": [
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://api.phemex.com/md/v2/trade?symbol={symbol}",
+        "root": "result.trades_p",
+        "shape": "arrays",
+        "ts": "0",
+        "ts_unit": "ns",
+        "price": "2",
+        "size": "3",
+        "size_unit": "base",
+        "side": "1",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "note": "USDT-margined linear contracts only (v2 API); row = [time_ns, side, price, size]; no trade id"
+      },
+      "book": {
+        "url": "https://api.phemex.com/md/v2/orderbook?symbol={symbol}",
+        "root": "result",
+        "bids": "orderbook_p.bids",
+        "asks": "orderbook_p.asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "dts",
+        "ts_unit": "ns",
+        "limit": 30,
+        "note": "30 levels; USDT-margined linear contracts only"
+      }
+    }
+  ]
+}

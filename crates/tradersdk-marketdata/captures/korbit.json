@@ -1,0 +1,36 @@
+{
+  "exchange": "korbit",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.korbit.co.kr/v2/trades?symbol={symbol}&limit=100",
+        "root": "data",
+        "shape": "objects",
+        "id": "tradeId",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "qty",
+        "size_unit": "base",
+        "side": "isBuyerTaker",
+        "side_map": {
+          "true": "buy",
+          "false": "sell"
+        },
+        "limit": 100
+      },
+      "book": {
+        "url": "https://api.korbit.co.kr/v2/orderbook?symbol={symbol}",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "objects",
+        "price": "price",
+        "size": "qty",
+        "ts": "timestamp",
+        "ts_unit": "ms"
+      }
+    }
+  ]
+}

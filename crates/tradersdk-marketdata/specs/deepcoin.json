@@ -1,0 +1,26 @@
+{
+  "exchange": "deepcoin",
+  "cmc": "deepcoin",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.deepcoin.com/deepcoin/market/tickers?instType=SPOT",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "instId",
+      "last": "last",
+      "quote_vol": "volCcy24h",
+      "note": "vol24h is about twice volCcy24h / last, so only the quote field is used; base derived"
+    },
+    {
+      "market": "swap",
+      "url": "https://api.deepcoin.com/deepcoin/market/tickers?instType=SWAP",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "instId",
+      "last": "last",
+      "quote_vol": "volCcy24h",
+      "note": "vol24h is contracts; volCcy24h is quote; base derived"
+    }
+  ]
+}

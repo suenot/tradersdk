@@ -1,0 +1,24 @@
+{
+  "exchange": "btse",
+  "cmc": "btse",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.btse.com/spot/api/v3.2/market_summary",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "last",
+      "quote_vol": "volume",
+      "note": "volume is in the quote currency"
+    },
+    {
+      "market": "swap",
+      "url": "https://api.btse.com/futures/api/v2.1/market_summary",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "last",
+      "quote_vol": "volume",
+      "note": "volume is USD notional"
+    }
+  ]
+}

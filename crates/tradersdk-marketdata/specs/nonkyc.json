@@ -1,0 +1,15 @@
+{
+  "exchange": "nonkyc",
+  "cmc": "nonkyc",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.nonkyc.io/api/v2/tickers",
+      "shape": "objects",
+      "symbol": "ticker_id",
+      "last": "last_price",
+      "base_vol": "base_volume",
+      "quote_vol": "target_volume"
+    }
+  ]
+}

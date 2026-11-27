@@ -1,0 +1,25 @@
+{
+  "exchange": "lighter",
+  "markets": [
+    {
+      "market": "swap",
+      "url": "https://mainnet.zklighter.elliot.ai/api/v1/orderBookDetails",
+      "root": "order_book_details",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "last_trade_price",
+      "base_vol": "daily_base_token_volume",
+      "quote_vol": "daily_quote_token_volume"
+    },
+    {
+      "market": "spot",
+      "url": "https://mainnet.zklighter.elliot.ai/api/v1/orderBookDetails",
+      "root": "spot_order_book_details",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "last_trade_price",
+      "base_vol": "daily_base_token_volume",
+      "quote_vol": "daily_quote_token_volume"
+    }
+  ]
+}

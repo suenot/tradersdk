@@ -1,0 +1,26 @@
+{
+  "exchange": "xt",
+  "cmc": "xt",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://sapi.xt.com/v4/public/ticker",
+      "root": "result",
+      "shape": "objects",
+      "symbol": "s",
+      "last": "c",
+      "base_vol": "q",
+      "quote_vol": "v"
+    },
+    {
+      "market": "swap",
+      "url": "https://fapi.xt.com/future/market/v1/public/q/tickers",
+      "root": "result",
+      "shape": "objects",
+      "symbol": "s",
+      "last": "c",
+      "quote_vol": "v",
+      "note": "a is contracts, v is quote turnover; base derived"
+    }
+  ]
+}

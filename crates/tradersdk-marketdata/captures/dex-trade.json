@@ -1,0 +1,34 @@
+{
+  "exchange": "dex-trade",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.dex-trade.com/v1/public/trades?pair={symbol}",
+        "root": "data",
+        "shape": "objects",
+        "ts": "timestamp",
+        "ts_unit": "s",
+        "price": "rate",
+        "size": "volume",
+        "size_unit": "base",
+        "side": "type",
+        "side_map": {
+          "BUY": "buy",
+          "SELL": "sell"
+        },
+        "note": "rate is the price, volume the base size, price the quote total; no trade id"
+      },
+      "book": {
+        "url": "https://api.dex-trade.com/v1/public/book?pair={symbol}",
+        "root": "data",
+        "bids": "buy",
+        "asks": "sell",
+        "level_shape": "objects",
+        "price": "rate",
+        "size": "volume",
+        "note": "no book time: ts_us is the fetch time"
+      }
+    }
+  ]
+}

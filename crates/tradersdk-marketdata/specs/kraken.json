@@ -1,0 +1,27 @@
+{
+  "exchange": "kraken",
+  "cmc": "kraken",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.kraken.com/0/public/Ticker",
+      "root": "result",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "c.0",
+      "base_vol": "v.1",
+      "note": "quote derived as base * last"
+    },
+    {
+      "market": "swap",
+      "url": "https://futures.kraken.com/derivatives/api/v3/tickers",
+      "root": "tickers",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "last",
+      "base_vol": "vol24h",
+      "quote_vol": "volumeQuote",
+      "note": "perpetuals and dated futures"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "exchange": "deribit",
+  "markets": [
+    {
+      "market": "swap",
+      "match": {
+        "ticker_url_contains": "currency=BTC&"
+      },
+      "trades": {
+        "url": "https://www.deribit.com/api/v2/public/get_last_trades_by_instrument?instrument_name={symbol}&count=1000",
+        "root": "result.trades",
+        "shape": "objects",
+        "id": "trade_id",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "quote",
+        "side": "direction",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 1000,
+        "note": "inverse contract: amount is USD, converted to base with the price"
+      },
+      "book": {
+        "url": "https://www.deribit.com/api/v2/public/get_order_book?instrument_name={symbol}&depth=50",
+        "root": "result",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "depth 1, 5, 10, 20, 50, 100, 1000 or 10000; sizes are USD"
+      }
+    },
+    {
+      "market": "swap",
+      "match": {
+        "ticker_url_contains": "currency=ETH&"
+      },
+      "trades": {
+        "url": "https://www.deribit.com/api/v2/public/get_last_trades_by_instrument?instrument_name={symbol}&count=1000",
+        "root": "result.trades",
+        "shape": "objects",
+        "id": "trade_id",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "quote",
+        "side": "direction",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 1000,
+        "note": "inverse contract: amount is USD, converted to base with the price"
+      },
+      "book": {
+        "url": "https://www.deribit.com/api/v2/public/get_order_book?instrument_name={symbol}&depth=50",
+        "root": "result",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "depth 1, 5, 10, 20, 50, 100, 1000 or 10000; sizes are USD"
+      }
+    },
+    {
+      "market": "swap",
+      "match": {
+        "ticker_url_contains": "currency=USDC&"
+      },
+      "trades": {
+        "url": "https://www.deribit.com/api/v2/public/get_last_trades_by_instrument?instrument_name={symbol}&count=1000",
+        "root": "result.trades",
+        "shape": "objects",
+        "id": "trade_id",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "direction",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 1000,
+        "note": "linear USDC contract: amount is in base units"
+      },
+      "book": {
+        "url": "https://www.deribit.com/api/v2/public/get_order_book?instrument_name={symbol}&depth=50",
+        "root": "result",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "depth 1, 5, 10, 20, 50, 100, 1000 or 10000; sizes are base"
+      }
+    }
+  ]
+}

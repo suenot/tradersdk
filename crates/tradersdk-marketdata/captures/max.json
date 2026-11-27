@@ -1,0 +1,36 @@
+{
+  "exchange": "max",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://max-api.maicoin.com/api/v2/trades?market={symbol}&limit=100",
+        "shape": "objects",
+        "id": "id",
+        "ts": "created_at_in_ms",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "volume",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "bid": "buy",
+          "ask": "sell"
+        },
+        "limit": 100,
+        "note": "bid/ask mapped to buy/sell; whether it is the taker or the maker side is not documented"
+      },
+      "book": {
+        "url": "https://max-api.maicoin.com/api/v2/depth?market={symbol}&limit=50",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "s",
+        "limit": 50
+      }
+    }
+  ]
+}

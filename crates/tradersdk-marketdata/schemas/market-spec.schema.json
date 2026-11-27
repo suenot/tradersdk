@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tradersdk.com/schemas/marketdata/market-spec.schema.json",
+  "title": "tradersdk-marketdata exchange spec",
+  "description": "One file per exchange: where to fetch ALL tickers of each market with one HTTP call and where symbol, last price and 24h volumes sit in the JSON answer.",
+  "type": "object",
+  "required": [
+    "exchange",
+    "markets"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "exchange": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exchange id, lowercase, same as the file name."
+    },
+    "cmc": {
+      "type": "string",
+      "description": "CoinMarketCap exchange slug."
+    },
+    "note": {
+      "type": "string",
+      "description": "Free text for humans."
+    },
+    "markets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/market"
+      }
+    }
+  },
+  "$defs": {
+    "path": {
+      "type": "string",
+      "description": "Dot-separated path. A numeric segment indexes an array (\"c.0\", \"7\"). In shape \"map\" the path \"$key\" (symbol only) takes the map key."
+    },
+    "market": {
+      "type": "object",
+      "required": [
+        "market",
+        "url",
+        "shape",
+        "symbol",
+        "last"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "market": {
+          "enum": [
+            "spot",
+            "swap"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "method": {
+          "enum": [
+            "GET",
+            "POST"
+          ],
+          "default": "GET"
+        },
+        "body": {
+          "type": "string",
+          "description": "POST body as a JSON string; sent with Content-Type application/json unless headers override it."
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "root": {
+          "type": "string",
+          "description": "Dot path to the rows (array or object). Default: the whole document."
+        },
+        "shape": {
+          "enum": [
+            "objects",
+            "map",
+            "arrays",
+            "hl_ctx"
+          ],
+          "description": "objects: root is an array of objects. map: root is an object, key = symbol (symbol path \"$key\"), values are objects; non-object entries are ignored. arrays: root is an array of arrays, paths are column indexes. hl_ctx: Hyperliquid metaAndAssetCtxs [ {universe:[..]}, [ctx..] ]; symbol path is read from universe[i], other paths from ctx[i]."
+        },
+        "symbol": {
+          "$ref": "#/$defs/path"
+        },
+        "last": {
+          "$ref": "#/$defs/path"
+        },
+        "base_vol": {
+          "$ref": "#/$defs/path",
+          "description": "24h volume in base currency. Missing: quote_vol / last."
+        },
+        "quote_vol": {
+          "$ref": "#/$defs/path",
+          "description": "24h volume in quote currency. Missing: base_vol * last."
+        },
+        "poll_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 30,
+          "description": "Suggested polling period, seconds."
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

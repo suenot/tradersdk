@@ -1,0 +1,37 @@
+{
+  "exchange": "bybit",
+  "cmc": "bybit",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.bybit.com/v5/market/tickers?category=spot",
+      "root": "result.list",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "volume24h",
+      "quote_vol": "turnover24h"
+    },
+    {
+      "market": "swap",
+      "url": "https://api.bybit.com/v5/market/tickers?category=linear",
+      "root": "result.list",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "volume24h",
+      "quote_vol": "turnover24h"
+    },
+    {
+      "market": "swap",
+      "url": "https://api.bybit.com/v5/market/tickers?category=inverse",
+      "root": "result.list",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "turnover24h",
+      "quote_vol": "volume24h",
+      "note": "inverse: volume24h is USD contracts (quote), turnover24h is coin (base)"
+    }
+  ]
+}

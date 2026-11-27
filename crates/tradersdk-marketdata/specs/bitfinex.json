@@ -1,0 +1,14 @@
+{
+  "exchange": "bitfinex",
+  "cmc": "bitfinex",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api-pub.bitfinex.com/v2/tickers?symbols=ALL",
+      "shape": "arrays",
+      "symbol": "0",
+      "last": "7",
+      "base_vol": "8"
+    }
+  ]
+}

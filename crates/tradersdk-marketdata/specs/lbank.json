@@ -1,0 +1,26 @@
+{
+  "exchange": "lbank",
+  "cmc": "lbank",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.lbank.info/v2/ticker/24hr.do?symbol=all",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "ticker.latest",
+      "base_vol": "ticker.vol",
+      "quote_vol": "ticker.turnover"
+    },
+    {
+      "market": "swap",
+      "url": "https://lbkperp.lbank.com/cfd/openApi/v1/pub/marketData?productGroup=SwapU",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "volume",
+      "quote_vol": "turnover"
+    }
+  ]
+}

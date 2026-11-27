@@ -1,0 +1,36 @@
+{
+  "exchange": "azbit",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://data.azbit.com/api/deals?currencyPairCode={symbol}&pageSize=100",
+        "shape": "objects",
+        "id": "id",
+        "ts": "dealDateUtc",
+        "ts_unit": "iso",
+        "price": "price",
+        "size": "volume",
+        "size_unit": "base",
+        "side": "isBuy",
+        "side_map": {
+          "true": "buy",
+          "false": "sell"
+        },
+        "limit": 100,
+        "note": "dealDateUtc has no zone and 7 fraction digits, taken as UTC"
+      },
+      "book": {
+        "url": "https://data.azbit.com/api/orderbook?currencyPairCode={symbol}",
+        "bids": "",
+        "split_by": "isBid",
+        "bid_tag": "true",
+        "ask_tag": "false",
+        "level_shape": "objects",
+        "price": "price",
+        "size": "amount",
+        "note": "one array of rows, isBid tells the side; full book; no book time: ts_us is the fetch time"
+      }
+    }
+  ]
+}

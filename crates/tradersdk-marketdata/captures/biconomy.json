@@ -1,0 +1,34 @@
+{
+  "exchange": "biconomy",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://www.biconomy.com/api/v1/trades?symbol={symbol}&size=100",
+        "shape": "objects",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 100,
+        "note": "no trade id"
+      },
+      "book": {
+        "url": "https://www.biconomy.com/api/v1/depth?symbol={symbol}&size=50",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "limit": 50,
+        "note": "no book time: ts_us is the fetch time"
+      }
+    }
+  ]
+}

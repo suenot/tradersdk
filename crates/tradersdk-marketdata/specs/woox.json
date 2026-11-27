@@ -1,0 +1,16 @@
+{
+  "exchange": "woox",
+  "cmc": "woox",
+  "markets": [
+    {
+      "market": "swap",
+      "url": "https://api.woox.io/v1/public/futures",
+      "root": "rows",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "24h_close",
+      "base_vol": "24h_volume",
+      "quote_vol": "24h_amount"
+    }
+  ]
+}

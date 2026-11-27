@@ -1,0 +1,36 @@
+{
+  "exchange": "bitvavo",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.bitvavo.com/v2/{symbol}/trades?limit=1000",
+        "shape": "objects",
+        "id": "id",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 1000
+      },
+      "book": {
+        "url": "https://api.bitvavo.com/v2/{symbol}/book?depth=50",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ns",
+        "limit": 50,
+        "note": "book time is in nanoseconds (trade time is milliseconds)"
+      }
+    }
+  ]
+}

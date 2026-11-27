@@ -1,0 +1,15 @@
+{
+  "exchange": "paribu",
+  "cmc": "paribu",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://www.paribu.com/ticker",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "last",
+      "base_vol": "volume",
+      "note": "unverified in Rust: Cloudflare returns 403 to the rustls TLS fingerprint on the probe network (curl gets 200)"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "exchange": "hitbtc",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.hitbtc.com/api/3/public/trades/{symbol}?limit=1000",
+        "shape": "objects",
+        "id": "id",
+        "ts": "timestamp",
+        "ts_unit": "iso",
+        "price": "price",
+        "size": "qty",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 1000
+      },
+      "book": {
+        "url": "https://api.hitbtc.com/api/3/public/orderbook/{symbol}?depth=100",
+        "bids": "bid",
+        "asks": "ask",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "iso",
+        "limit": 100
+      }
+    }
+  ]
+}

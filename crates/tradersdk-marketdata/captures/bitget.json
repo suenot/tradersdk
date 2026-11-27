@@ -1,0 +1,71 @@
+{
+  "exchange": "bitget",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.bitget.com/api/v2/spot/market/fills?symbol={symbol}&limit=500",
+        "root": "data",
+        "shape": "objects",
+        "id": "tradeId",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "size",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 500
+      },
+      "book": {
+        "url": "https://api.bitget.com/api/v3/market/orderbook?category=SPOT&symbol={symbol}&limit=50",
+        "root": "data",
+        "bids": "b",
+        "asks": "a",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "V3 API: the V2 spot book answers HTTP 400 for V3-only symbols; limit up to 200"
+      }
+    },
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://api.bitget.com/api/v2/mix/market/fills?symbol={symbol}&productType=USDT-FUTURES&limit=100",
+        "root": "data",
+        "shape": "objects",
+        "id": "tradeId",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "size",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 100
+      },
+      "book": {
+        "url": "https://api.bitget.com/api/v2/mix/market/merge-depth?symbol={symbol}&productType=USDT-FUTURES&limit=50",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "limit 1, 5, 15, 50 or max"
+      }
+    }
+  ]
+}

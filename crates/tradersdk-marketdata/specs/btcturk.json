@@ -1,0 +1,15 @@
+{
+  "exchange": "btcturk",
+  "cmc": "btcturk-kripto",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.btcturk.com/api/v2/ticker",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "pairNormalized",
+      "last": "last",
+      "base_vol": "volume"
+    }
+  ]
+}

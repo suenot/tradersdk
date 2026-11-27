@@ -1,0 +1,34 @@
+{
+  "exchange": "indodax",
+  "markets": [
+    {
+      "market": "spot",
+      "symbol_transform": "strip_separators",
+      "trades": {
+        "url": "https://indodax.com/api/trades/{symbol}",
+        "shape": "objects",
+        "id": "tid",
+        "ts": "date",
+        "ts_unit": "s",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "type",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "note": "about 500 trades (50 KB), no limit parameter"
+      },
+      "book": {
+        "url": "https://indodax.com/api/depth/{symbol}",
+        "bids": "buy",
+        "asks": "sell",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "note": "full book; no book time: ts_us is the fetch time"
+      }
+    }
+  ]
+}

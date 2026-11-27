@@ -1,0 +1,15 @@
+{
+  "exchange": "bitbank",
+  "cmc": "bitbank",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://public.bitbank.cc/tickers",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "pair",
+      "last": "last",
+      "base_vol": "vol"
+    }
+  ]
+}

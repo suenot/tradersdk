@@ -1,0 +1,15 @@
+{
+  "exchange": "bitopro",
+  "cmc": "bitopro",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.bitopro.com/v3/tickers",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "pair",
+      "last": "lastPrice",
+      "base_vol": "volume24hr"
+    }
+  ]
+}

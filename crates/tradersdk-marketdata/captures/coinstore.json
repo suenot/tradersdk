@@ -1,0 +1,36 @@
+{
+  "exchange": "coinstore",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.coinstore.com/api/v1/market/trade/{symbol}?size=100",
+        "root": "data",
+        "shape": "objects",
+        "id": "tradeId",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "volume",
+        "size_unit": "base",
+        "side": "takerSide",
+        "side_map": {
+          "BUY": "buy",
+          "SELL": "sell"
+        },
+        "limit": 100
+      },
+      "book": {
+        "url": "https://api.coinstore.com/api/v1/market/depth/{symbol}?depth=50",
+        "root": "data",
+        "bids": "b",
+        "asks": "a",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "limit": 50,
+        "note": "levels carry a third element; no book time: ts_us is the fetch time"
+      }
+    }
+  ]
+}

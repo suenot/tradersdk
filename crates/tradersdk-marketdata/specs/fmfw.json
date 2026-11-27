@@ -1,0 +1,15 @@
+{
+  "exchange": "fmfw",
+  "cmc": "bitcoin-com-exchange",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.fmfw.io/api/3/public/ticker",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "last",
+      "base_vol": "volume",
+      "quote_vol": "volume_quote"
+    }
+  ]
+}

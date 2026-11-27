@@ -1,0 +1,31 @@
+{
+  "exchange": "bitrue",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://openapi.bitrue.com/api/v1/trades?symbol={symbol}&limit=1000",
+        "shape": "objects",
+        "id": "id",
+        "ts": "time",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "qty",
+        "size_unit": "base",
+        "side": "isBuyerMaker",
+        "buyer_maker_bool": true,
+        "limit": 1000
+      },
+      "book": {
+        "url": "https://openapi.bitrue.com/api/v1/depth?symbol={symbol}&limit=100",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "limit": 100,
+        "note": "levels carry a third empty element; no book time: ts_us is the fetch time"
+      }
+    }
+  ]
+}

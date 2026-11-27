@@ -1,0 +1,17 @@
+{
+  "exchange": "phemex",
+  "cmc": "phemex",
+  "markets": [
+    {
+      "market": "swap",
+      "url": "https://api.phemex.com/md/v3/ticker/24hr/all",
+      "root": "result",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastRp",
+      "base_vol": "volumeRq",
+      "quote_vol": "turnoverRv",
+      "note": "spot endpoint returns scaled integers (Ep/Ev), not supported"
+    }
+  ]
+}

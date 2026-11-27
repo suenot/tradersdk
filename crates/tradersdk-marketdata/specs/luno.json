@@ -1,0 +1,15 @@
+{
+  "exchange": "luno",
+  "cmc": "luno",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.luno.com/api/1/tickers",
+      "root": "tickers",
+      "shape": "objects",
+      "symbol": "pair",
+      "last": "last_trade",
+      "base_vol": "rolling_24_hour_volume"
+    }
+  ]
+}

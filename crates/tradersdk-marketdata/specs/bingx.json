@@ -1,0 +1,26 @@
+{
+  "exchange": "bingx",
+  "cmc": "bingx",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://open-api.bingx.com/openApi/spot/v1/ticker/24hr",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "volume",
+      "quote_vol": "quoteVolume"
+    },
+    {
+      "market": "swap",
+      "url": "https://open-api.bingx.com/openApi/swap/v2/quote/ticker",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "volume",
+      "quote_vol": "quoteVolume"
+    }
+  ]
+}

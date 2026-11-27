@@ -1,0 +1,15 @@
+{
+  "exchange": "poloniex",
+  "cmc": "poloniex",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.poloniex.com/markets/ticker24h",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "close",
+      "base_vol": "quantity",
+      "quote_vol": "amount"
+    }
+  ]
+}

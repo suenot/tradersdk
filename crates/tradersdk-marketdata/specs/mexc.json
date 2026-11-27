@@ -1,0 +1,25 @@
+{
+  "exchange": "mexc",
+  "cmc": "mexc",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.mexc.com/api/v3/ticker/24hr",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "volume",
+      "quote_vol": "quoteVolume"
+    },
+    {
+      "market": "swap",
+      "url": "https://contract.mexc.com/api/v1/contract/ticker",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "quote_vol": "amount24",
+      "note": "volume24 is contracts (varying size), amount24 is quote; base derived"
+    }
+  ]
+}

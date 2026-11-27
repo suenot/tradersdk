@@ -1,0 +1,15 @@
+{
+  "exchange": "max",
+  "cmc": "max-exchange",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://max-api.maicoin.com/api/v2/tickers",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "last",
+      "base_vol": "vol",
+      "quote_vol": "vol_in_quote"
+    }
+  ]
+}

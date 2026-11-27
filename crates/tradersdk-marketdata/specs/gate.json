@@ -1,0 +1,24 @@
+{
+  "exchange": "gate",
+  "cmc": "gate",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.gateio.ws/api/v4/spot/tickers",
+      "shape": "objects",
+      "symbol": "currency_pair",
+      "last": "last",
+      "base_vol": "base_volume",
+      "quote_vol": "quote_volume"
+    },
+    {
+      "market": "swap",
+      "url": "https://api.gateio.ws/api/v4/futures/usdt/tickers",
+      "shape": "objects",
+      "symbol": "contract",
+      "last": "last",
+      "base_vol": "volume_24h_base",
+      "quote_vol": "volume_24h_quote"
+    }
+  ]
+}

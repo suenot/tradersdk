@@ -1,0 +1,16 @@
+{
+  "exchange": "dydx",
+  "cmc": "dydx-v4",
+  "markets": [
+    {
+      "market": "swap",
+      "url": "https://indexer.dydx.trade/v4/perpetualMarkets",
+      "root": "markets",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "oraclePrice",
+      "quote_vol": "volume24H",
+      "note": "last is the oracle price; volume24H is USDC"
+    }
+  ]
+}

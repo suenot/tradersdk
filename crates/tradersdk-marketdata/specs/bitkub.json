@@ -1,0 +1,15 @@
+{
+  "exchange": "bitkub",
+  "cmc": "bitkub",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.bitkub.com/api/market/ticker",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "last",
+      "base_vol": "baseVolume",
+      "quote_vol": "quoteVolume"
+    }
+  ]
+}

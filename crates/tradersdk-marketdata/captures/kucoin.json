@@ -1,0 +1,73 @@
+{
+  "exchange": "kucoin",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.kucoin.com/api/v1/market/histories?symbol={symbol}",
+        "root": "data",
+        "shape": "objects",
+        "id": "tradeId",
+        "ts": "time",
+        "ts_unit": "ns",
+        "price": "price",
+        "size": "size",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 100,
+        "note": "always the latest 100 trades; no limit parameter"
+      },
+      "book": {
+        "url": "https://api.kucoin.com/api/v1/market/orderbook/level2_100?symbol={symbol}",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "time",
+        "ts_unit": "ms",
+        "limit": 100,
+        "note": "level2_20 or level2_100 only"
+      }
+    },
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://api-futures.kucoin.com/api/v1/trade/history?symbol={symbol}",
+        "root": "data",
+        "shape": "objects",
+        "id": "tradeId",
+        "ts": "ts",
+        "ts_unit": "ns",
+        "price": "price",
+        "size": "size",
+        "size_unit": "contracts",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 100,
+        "note": "size is lots; lot size differs per contract (multiplier); flagged, not converted"
+      },
+      "book": {
+        "url": "https://api-futures.kucoin.com/api/v1/level2/depth100?symbol={symbol}",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "ts",
+        "ts_unit": "ns",
+        "limit": 100,
+        "note": "depth20 or depth100 only; sizes are lots"
+      }
+    }
+  ]
+}

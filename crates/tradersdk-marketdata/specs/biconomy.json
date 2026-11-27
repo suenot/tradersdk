@@ -1,0 +1,16 @@
+{
+  "exchange": "biconomy",
+  "cmc": "biconomy",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://www.biconomy.com/api/v1/tickers",
+      "root": "ticker",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "last",
+      "base_vol": "vol",
+      "quote_vol": "deal"
+    }
+  ]
+}

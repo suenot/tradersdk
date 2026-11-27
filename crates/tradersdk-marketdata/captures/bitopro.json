@@ -1,0 +1,34 @@
+{
+  "exchange": "bitopro",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.bitopro.com/v3/trades/{symbol}",
+        "root": "data",
+        "shape": "objects",
+        "ts": "timestamp",
+        "ts_unit": "s",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "isBuyer",
+        "side_map": {
+          "true": "buy",
+          "false": "sell"
+        },
+        "note": "isBuyer true = taker bought; no trade id"
+      },
+      "book": {
+        "url": "https://api.bitopro.com/v3/order-book/{symbol}?limit=20",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "objects",
+        "price": "price",
+        "size": "amount",
+        "limit": 20,
+        "note": "limit 1, 5, 10, 20, 30 or 50; no book time: ts_us is the fetch time"
+      }
+    }
+  ]
+}

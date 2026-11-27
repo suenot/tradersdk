@@ -1,0 +1,39 @@
+{
+  "exchange": "blofin",
+  "markets": [
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://openapi.blofin.com/api/v1/market/trades?instId={symbol}&limit=100",
+        "root": "data",
+        "shape": "objects",
+        "id": "tradeId",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "size",
+        "size_unit": "contracts",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 100,
+        "note": "size is contracts; contract value differs per instrument; flagged, not converted"
+      },
+      "book": {
+        "url": "https://openapi.blofin.com/api/v1/market/books?instId={symbol}&size=50",
+        "root": "data.0",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "sizes are contracts"
+      }
+    }
+  ]
+}

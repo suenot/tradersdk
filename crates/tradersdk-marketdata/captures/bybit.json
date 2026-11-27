@@ -1,0 +1,111 @@
+{
+  "exchange": "bybit",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.bybit.com/v5/market/recent-trade?category=spot&symbol={symbol}&limit=60",
+        "root": "result.list",
+        "shape": "objects",
+        "id": "execId",
+        "ts": "time",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "size",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "Buy": "buy",
+          "Sell": "sell"
+        },
+        "limit": 60
+      },
+      "book": {
+        "url": "https://api.bybit.com/v5/market/orderbook?category=spot&symbol={symbol}&limit=50",
+        "root": "result",
+        "bids": "b",
+        "asks": "a",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "depth up to 200"
+      }
+    },
+    {
+      "market": "swap",
+      "match": {
+        "ticker_url_contains": "category=linear"
+      },
+      "trades": {
+        "url": "https://api.bybit.com/v5/market/recent-trade?category=linear&symbol={symbol}&limit=1000",
+        "root": "result.list",
+        "shape": "objects",
+        "id": "execId",
+        "ts": "time",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "size",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "Buy": "buy",
+          "Sell": "sell"
+        },
+        "limit": 1000
+      },
+      "book": {
+        "url": "https://api.bybit.com/v5/market/orderbook?category=linear&symbol={symbol}&limit=50",
+        "root": "result",
+        "bids": "b",
+        "asks": "a",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "depth up to 500"
+      }
+    },
+    {
+      "market": "swap",
+      "match": {
+        "ticker_url_contains": "category=inverse"
+      },
+      "trades": {
+        "url": "https://api.bybit.com/v5/market/recent-trade?category=inverse&symbol={symbol}&limit=1000",
+        "root": "result.list",
+        "shape": "objects",
+        "id": "execId",
+        "ts": "time",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "size",
+        "size_unit": "quote",
+        "side": "side",
+        "side_map": {
+          "Buy": "buy",
+          "Sell": "sell"
+        },
+        "limit": 1000,
+        "note": "inverse: size is contracts of 1 USD, so it is quote units; converted to base with the price"
+      },
+      "book": {
+        "url": "https://api.bybit.com/v5/market/orderbook?category=inverse&symbol={symbol}&limit=50",
+        "root": "result",
+        "bids": "b",
+        "asks": "a",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "book sizes are USD contracts"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "exchange": "hyperliquid",
+  "cmc": "hyperliquid",
+  "markets": [
+    {
+      "market": "swap",
+      "url": "https://api.hyperliquid.xyz/info",
+      "method": "POST",
+      "body": "{\"type\":\"metaAndAssetCtxs\"}",
+      "shape": "hl_ctx",
+      "symbol": "name",
+      "last": "markPx",
+      "base_vol": "dayBaseVlm",
+      "quote_vol": "dayNtlVlm",
+      "note": "last is the mark price; builtin dex only"
+    }
+  ]
+}

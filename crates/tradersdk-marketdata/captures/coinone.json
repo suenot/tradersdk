@@ -1,0 +1,39 @@
+{
+  "exchange": "coinone",
+  "markets": [
+    {
+      "market": "spot",
+      "symbol_transform": "upper",
+      "trades": {
+        "url": "https://api.coinone.co.kr/public/v2/trades/KRW/{symbol}?size=200",
+        "root": "transactions",
+        "shape": "objects",
+        "id": "id",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "qty",
+        "size_unit": "base",
+        "side": "is_seller_maker",
+        "side_map": {
+          "true": "buy",
+          "false": "sell"
+        },
+        "limit": 200,
+        "note": "size 10, 50, 100 or 200 (5 is rejected); is_seller_maker true = taker bought"
+      },
+      "book": {
+        "url": "https://api.coinone.co.kr/public/v2/orderbook/KRW/{symbol}?size=15",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "objects",
+        "price": "price",
+        "size": "qty",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 15,
+        "note": "size 5, 10 or 15"
+      }
+    }
+  ]
+}

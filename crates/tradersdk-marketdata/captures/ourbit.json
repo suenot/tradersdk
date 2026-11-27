@@ -1,0 +1,67 @@
+{
+  "exchange": "ourbit",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.ourbit.com/api/v3/trades?symbol={symbol}&limit=1000",
+        "shape": "objects",
+        "id": "id",
+        "ts": "time",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "qty",
+        "size_unit": "base",
+        "side": "isBuyerMaker",
+        "buyer_maker_bool": true,
+        "limit": 1000,
+        "note": "id is null in the answer, so the trade id is empty; de-duplicate on ts, price, size"
+      },
+      "book": {
+        "url": "https://api.ourbit.com/api/v3/depth?symbol={symbol}&limit=100",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 100,
+        "note": "limit up to 5000"
+      }
+    },
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://futures.ourbit.com/api/v1/contract/deals/{symbol}?limit=100",
+        "root": "data",
+        "shape": "objects",
+        "ts": "t",
+        "ts_unit": "ms",
+        "price": "p",
+        "size": "v",
+        "size_unit": "contracts",
+        "side": "T",
+        "side_map": {
+          "1": "buy",
+          "2": "sell"
+        },
+        "limit": 100,
+        "note": "v is contracts; contract size differs per contract; flagged, not converted. T 1 = taker buy, 2 = taker sell"
+      },
+      "book": {
+        "url": "https://futures.ourbit.com/api/v1/contract/depth/{symbol}?limit=50",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "levels are [price, contracts, orders]"
+      }
+    }
+  ]
+}

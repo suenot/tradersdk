@@ -1,0 +1,38 @@
+{
+  "exchange": "coinbase",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.coinbase.com/api/v3/brokerage/market/products/{symbol}/ticker?limit=1000",
+        "root": "trades",
+        "shape": "objects",
+        "id": "trade_id",
+        "ts": "time",
+        "ts_unit": "iso",
+        "price": "price",
+        "size": "size",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "BUY": "buy",
+          "SELL": "sell"
+        },
+        "limit": 1000,
+        "note": "Advanced Trade public endpoint, side is the taker side"
+      },
+      "book": {
+        "url": "https://api.coinbase.com/api/v3/brokerage/market/product_book?product_id={symbol}&limit=50",
+        "root": "pricebook",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "objects",
+        "price": "price",
+        "size": "size",
+        "ts": "time",
+        "ts_unit": "iso",
+        "limit": 50
+      }
+    }
+  ]
+}

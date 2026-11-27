@@ -1,0 +1,40 @@
+{
+  "exchange": "bithumb",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.bithumb.com/v1/trades/ticks?market=KRW-{symbol}&count=500",
+        "shape": "objects",
+        "id": "sequential_id",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "price": "trade_price",
+        "size": "trade_volume",
+        "size_unit": "base",
+        "side": "ask_bid",
+        "side_map": {
+          "ASK": "sell",
+          "BID": "buy"
+        },
+        "limit": 500
+      },
+      "book": {
+        "url": "https://api.bithumb.com/v1/orderbook?markets=KRW-{symbol}",
+        "root": "0",
+        "bids": "orderbook_units",
+        "asks": "orderbook_units",
+        "level_shape": "objects",
+        "bid_price": "bid_price",
+        "bid_size": "bid_size",
+        "ask_price": "ask_price",
+        "ask_size": "ask_size",
+        "ts": "timestamp",
+        "limit": 30,
+        "note": "one row per level with both sides; about 15 to 30 levels",
+        "ts_unit": "ms"
+      },
+      "note": "v1 API (Upbit-compatible); the ticker symbol is the bare coin, the KRW market is hard-coded in the URL"
+    }
+  ]
+}

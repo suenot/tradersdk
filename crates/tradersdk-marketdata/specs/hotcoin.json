@@ -1,0 +1,16 @@
+{
+  "exchange": "hotcoin",
+  "cmc": "hotcoin-global",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.hotcoinfin.com/v1/market/ticker",
+      "root": "ticker",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "last",
+      "base_vol": "vol",
+      "quote_vol": "amount"
+    }
+  ]
+}

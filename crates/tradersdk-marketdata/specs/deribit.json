@@ -1,0 +1,39 @@
+{
+  "exchange": "deribit",
+  "cmc": "deribit",
+  "markets": [
+    {
+      "market": "swap",
+      "url": "https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=BTC&kind=future",
+      "root": "result",
+      "shape": "objects",
+      "symbol": "instrument_name",
+      "last": "last",
+      "base_vol": "volume",
+      "quote_vol": "volume_usd",
+      "note": "BTC futures and perpetuals (one call per settlement currency; currency=any is rejected)"
+    },
+    {
+      "market": "swap",
+      "url": "https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=ETH&kind=future",
+      "root": "result",
+      "shape": "objects",
+      "symbol": "instrument_name",
+      "last": "last",
+      "base_vol": "volume",
+      "quote_vol": "volume_usd",
+      "note": "ETH futures and perpetuals (one call per settlement currency; currency=any is rejected)"
+    },
+    {
+      "market": "swap",
+      "url": "https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=USDC&kind=future",
+      "root": "result",
+      "shape": "objects",
+      "symbol": "instrument_name",
+      "last": "last",
+      "base_vol": "volume",
+      "quote_vol": "volume_usd",
+      "note": "USDC futures and perpetuals (one call per settlement currency; currency=any is rejected)"
+    }
+  ]
+}

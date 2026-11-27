@@ -1,0 +1,73 @@
+{
+  "exchange": "btse",
+  "markets": [
+    {
+      "market": "spot",
+      "match": {
+        "ticker_url_contains": "/spot/"
+      },
+      "trades": {
+        "url": "https://api.btse.com/spot/api/v3.2/trades?symbol={symbol}&count=100",
+        "shape": "objects",
+        "id": "serialId",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "size",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "BUY": "buy",
+          "SELL": "sell"
+        },
+        "limit": 100
+      },
+      "book": {
+        "url": "https://api.btse.com/spot/api/v3.2/orderbook/L2?symbol={symbol}&depth=50",
+        "bids": "buyQuote",
+        "asks": "sellQuote",
+        "level_shape": "objects",
+        "price": "price",
+        "size": "size",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 50
+      }
+    },
+    {
+      "market": "swap",
+      "match": {
+        "ticker_url_contains": "/futures/"
+      },
+      "trades": {
+        "url": "https://api.btse.com/futures/api/v2.1/trades?symbol={symbol}&count=100",
+        "shape": "objects",
+        "id": "serialId",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "size",
+        "size_unit": "contracts",
+        "side": "side",
+        "side_map": {
+          "BUY": "buy",
+          "SELL": "sell"
+        },
+        "limit": 100,
+        "note": "size is contracts; contract size differs per instrument; flagged, not converted"
+      },
+      "book": {
+        "url": "https://api.btse.com/futures/api/v2.1/orderbook/L2?symbol={symbol}&depth=50",
+        "bids": "buyQuote",
+        "asks": "sellQuote",
+        "level_shape": "objects",
+        "price": "price",
+        "size": "size",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "sizes are contracts"
+      }
+    }
+  ]
+}

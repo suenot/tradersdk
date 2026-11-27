@@ -1,0 +1,16 @@
+{
+  "exchange": "blofin",
+  "cmc": "blofin",
+  "markets": [
+    {
+      "market": "swap",
+      "url": "https://openapi.blofin.com/api/v1/market/tickers",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "instId",
+      "last": "last",
+      "base_vol": "volCurrency24h",
+      "note": "vol24h is contracts; volCurrency24h is coin for *-USDT and *-USDC but USD for inverse *-USD rows (wrong units there); quote derived"
+    }
+  ]
+}

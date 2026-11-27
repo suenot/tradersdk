@@ -1,0 +1,15 @@
+{
+  "exchange": "hitbtc",
+  "cmc": "hitbtc",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.hitbtc.com/api/3/public/ticker",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "last",
+      "base_vol": "volume",
+      "quote_vol": "volume_quote"
+    }
+  ]
+}

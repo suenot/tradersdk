@@ -1,0 +1,37 @@
+{
+  "exchange": "bitkub",
+  "markets": [
+    {
+      "market": "spot",
+      "symbol_transform": "reverse_pair,lower",
+      "trades": {
+        "url": "https://api.bitkub.com/api/v3/market/trades?sym={symbol}&lmt=100",
+        "root": "result",
+        "shape": "arrays",
+        "ts": "0",
+        "ts_unit": "s",
+        "price": "1",
+        "size": "2",
+        "size_unit": "base",
+        "side": "3",
+        "side_map": {
+          "BUY": "buy",
+          "SELL": "sell"
+        },
+        "limit": 100,
+        "note": "ticker symbol THB_USDT becomes usdt_thb; row = [time, rate, amount, side]"
+      },
+      "book": {
+        "url": "https://api.bitkub.com/api/v3/market/depth?sym={symbol}&lmt=50",
+        "root": "result",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "limit": 50,
+        "note": "no book time: ts_us is the fetch time"
+      }
+    }
+  ]
+}

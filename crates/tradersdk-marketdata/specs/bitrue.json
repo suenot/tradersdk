@@ -1,0 +1,15 @@
+{
+  "exchange": "bitrue",
+  "cmc": "bitrue",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://openapi.bitrue.com/api/v1/ticker/24hr",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "volume",
+      "quote_vol": "quoteVolume"
+    }
+  ]
+}

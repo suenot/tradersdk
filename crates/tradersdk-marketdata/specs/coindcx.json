@@ -1,0 +1,15 @@
+{
+  "exchange": "coindcx",
+  "cmc": "coindcx",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.coindcx.com/exchange/ticker",
+      "shape": "objects",
+      "symbol": "market",
+      "last": "last_price",
+      "quote_vol": "volume",
+      "note": "volume is in the quote currency; base derived"
+    }
+  ]
+}

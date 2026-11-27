@@ -1,0 +1,16 @@
+{
+  "exchange": "indodax",
+  "cmc": "indodax",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://indodax.com/api/ticker_all",
+      "root": "tickers",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "last",
+      "quote_vol": "vol_idr",
+      "note": "vol_<coin> key differs per row, vol_idr is the quote; base derived"
+    }
+  ]
+}

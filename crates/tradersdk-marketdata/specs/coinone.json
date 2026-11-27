@@ -1,0 +1,17 @@
+{
+  "exchange": "coinone",
+  "cmc": "coinone",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.coinone.co.kr/public/v2/ticker_new/KRW",
+      "root": "tickers",
+      "shape": "objects",
+      "symbol": "target_currency",
+      "last": "last",
+      "base_vol": "target_volume",
+      "quote_vol": "quote_volume",
+      "note": "KRW quote; symbol is the target currency"
+    }
+  ]
+}

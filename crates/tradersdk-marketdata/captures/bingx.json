@@ -1,0 +1,63 @@
+{
+  "exchange": "bingx",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://open-api.bingx.com/openApi/spot/v1/market/trades?symbol={symbol}&limit=500",
+        "root": "data",
+        "shape": "objects",
+        "id": "id",
+        "ts": "time",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "qty",
+        "size_unit": "base",
+        "side": "buyerMaker",
+        "buyer_maker_bool": true,
+        "limit": 500
+      },
+      "book": {
+        "url": "https://open-api.bingx.com/openApi/spot/v1/market/depth?symbol={symbol}&limit=50",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "limit": 50
+      }
+    },
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://open-api.bingx.com/openApi/swap/v2/quote/trades?symbol={symbol}&limit=500",
+        "root": "data",
+        "shape": "objects",
+        "id": "fillId",
+        "ts": "time",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "qty",
+        "size_unit": "base",
+        "side": "isBuyerMaker",
+        "buyer_maker_bool": true,
+        "limit": 500
+      },
+      "book": {
+        "url": "https://open-api.bingx.com/openApi/swap/v2/quote/depth?symbol={symbol}&limit=50",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "T",
+        "ts_unit": "ms",
+        "limit": 50
+      }
+    }
+  ]
+}

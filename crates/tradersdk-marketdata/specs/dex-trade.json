@@ -1,0 +1,15 @@
+{
+  "exchange": "dex-trade",
+  "cmc": "dex-trade",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.dex-trade.com/v1/public/tickers",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "pair",
+      "last": "last",
+      "base_vol": "volume_24H"
+    }
+  ]
+}

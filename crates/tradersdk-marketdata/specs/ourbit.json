@@ -1,0 +1,25 @@
+{
+  "exchange": "ourbit",
+  "cmc": "ourbit",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.ourbit.com/api/v3/ticker/24hr",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "volume",
+      "quote_vol": "quoteVolume"
+    },
+    {
+      "market": "swap",
+      "url": "https://futures.ourbit.com/api/v1/contract/ticker",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "quote_vol": "amount24",
+      "note": "MEXC-style: volume24 is contracts, amount24 is quote; base derived"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "exchange": "htx",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.huobi.pro/market/history/trade?symbol={symbol}&size=2000",
+        "root": "data",
+        "flatten": "data",
+        "shape": "objects",
+        "id": "trade-id",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "direction",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 2000,
+        "note": "rows are groups, the trades sit in each row data array"
+      },
+      "book": {
+        "url": "https://api.huobi.pro/market/depth?symbol={symbol}&type=step0&depth=20",
+        "root": "tick",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "limit": 20,
+        "note": "depth 5, 10 or 20 with type step0"
+      }
+    },
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://api.hbdm.com/linear-swap-ex/market/history/trade?contract_code={symbol}&size=2000",
+        "root": "data",
+        "flatten": "data",
+        "shape": "objects",
+        "id": "id",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "quantity",
+        "size_unit": "base",
+        "side": "direction",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 2000,
+        "note": "quantity is the base size; amount is contracts"
+      },
+      "book": {
+        "url": "https://api.hbdm.com/linear-swap-ex/market/depth?contract_code={symbol}&type=step0",
+        "root": "tick",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "limit": 150,
+        "note": "step0 returns 150 levels; sizes are contracts"
+      }
+    }
+  ]
+}

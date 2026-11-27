@@ -1,0 +1,68 @@
+{
+  "exchange": "kraken",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.kraken.com/0/public/Trades?pair={symbol}&count=1000",
+        "root": "result.*",
+        "shape": "arrays",
+        "id": "6",
+        "ts": "2",
+        "ts_unit": "s",
+        "price": "0",
+        "size": "1",
+        "size_unit": "base",
+        "side": "3",
+        "side_map": {
+          "b": "buy",
+          "s": "sell"
+        },
+        "limit": 1000,
+        "note": "result has a dynamic pair key (root uses *); time is fractional seconds"
+      },
+      "book": {
+        "url": "https://api.kraken.com/0/public/Depth?pair={symbol}&count=100",
+        "root": "result.*",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "limit": 100,
+        "note": "count up to 500; levels carry their own time (column 2), the snapshot has none: ts_us is the fetch time"
+      }
+    },
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://futures.kraken.com/derivatives/api/v3/history?symbol={symbol}",
+        "root": "history",
+        "shape": "objects",
+        "id": "trade_id",
+        "ts": "time",
+        "ts_unit": "iso",
+        "price": "price",
+        "size": "size",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 100,
+        "note": "latest 100 fills, no limit parameter"
+      },
+      "book": {
+        "url": "https://futures.kraken.com/derivatives/api/v3/orderbook?symbol={symbol}",
+        "root": "orderBook",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "note": "always the full book (thousands of levels, tens of KB); no depth parameter"
+      }
+    }
+  ]
+}

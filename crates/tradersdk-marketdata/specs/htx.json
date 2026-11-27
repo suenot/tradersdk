@@ -1,0 +1,26 @@
+{
+  "exchange": "htx",
+  "cmc": "htx",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.huobi.pro/market/tickers",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "close",
+      "base_vol": "amount",
+      "quote_vol": "vol"
+    },
+    {
+      "market": "swap",
+      "url": "https://api.hbdm.com/linear-swap-ex/market/detail/batch_merged",
+      "root": "ticks",
+      "shape": "objects",
+      "symbol": "contract_code",
+      "last": "close",
+      "base_vol": "amount",
+      "quote_vol": "trade_turnover"
+    }
+  ]
+}

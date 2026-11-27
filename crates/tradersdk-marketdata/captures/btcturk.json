@@ -1,0 +1,38 @@
+{
+  "exchange": "btcturk",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.btcturk.com/api/v2/trades?pairSymbol={symbol}&last=50",
+        "root": "data",
+        "shape": "objects",
+        "id": "tid",
+        "ts": "date",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 50,
+        "note": "last is at most 50"
+      },
+      "book": {
+        "url": "https://api.btcturk.com/api/v2/orderbook?pairSymbol={symbol}&limit=50",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 50
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "exchange": "coinbase",
+  "cmc": "coinbase-exchange",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.coinbase.com/api/v3/brokerage/market/products",
+      "root": "products",
+      "shape": "objects",
+      "symbol": "product_id",
+      "last": "price",
+      "base_vol": "volume_24h",
+      "quote_vol": "approximate_quote_24h_volume",
+      "poll_s": 60,
+      "note": "public brokerage endpoint, about 1 MB"
+    }
+  ]
+}

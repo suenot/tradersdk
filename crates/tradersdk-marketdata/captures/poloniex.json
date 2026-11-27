@@ -1,0 +1,34 @@
+{
+  "exchange": "poloniex",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.poloniex.com/markets/{symbol}/trades?limit=1000",
+        "shape": "objects",
+        "id": "id",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "quantity",
+        "size_unit": "base",
+        "side": "takerSide",
+        "side_map": {
+          "BUY": "buy",
+          "SELL": "sell"
+        },
+        "limit": 1000
+      },
+      "book": {
+        "url": "https://api.poloniex.com/markets/{symbol}/orderBook?limit=50",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "flat",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "levels are flat arrays [price, size, price, size, ...]; limit 5, 10, 20, 50, 100 or 150"
+      }
+    }
+  ]
+}

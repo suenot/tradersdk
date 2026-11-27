@@ -1,0 +1,67 @@
+{
+  "exchange": "xt",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://sapi.xt.com/v4/public/trade/recent?symbol={symbol}&limit=100",
+        "root": "result",
+        "shape": "objects",
+        "id": "i",
+        "ts": "t",
+        "ts_unit": "ms",
+        "price": "p",
+        "size": "q",
+        "size_unit": "base",
+        "side": "b",
+        "buyer_maker_bool": true,
+        "limit": 100
+      },
+      "book": {
+        "url": "https://sapi.xt.com/v4/public/depth?symbol={symbol}&limit=50",
+        "root": "result",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 50
+      }
+    },
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://fapi.xt.com/future/market/v1/public/q/deal?symbol={symbol}&num=50",
+        "root": "result",
+        "shape": "objects",
+        "ts": "t",
+        "ts_unit": "ms",
+        "price": "p",
+        "size": "a",
+        "size_unit": "contracts",
+        "side": "m",
+        "side_map": {
+          "BID": "buy",
+          "ASK": "sell"
+        },
+        "limit": 50,
+        "note": "a is contracts (lot size differs per contract); no trade id; flagged, not converted"
+      },
+      "book": {
+        "url": "https://fapi.xt.com/future/market/v1/public/q/depth?symbol={symbol}&level=50",
+        "root": "result",
+        "bids": "b",
+        "asks": "a",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "t",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "sizes are contracts"
+      }
+    }
+  ]
+}

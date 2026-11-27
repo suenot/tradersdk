@@ -1,0 +1,16 @@
+{
+  "exchange": "digifinex",
+  "cmc": "digifinex",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://openapi.digifinex.com/v3/ticker",
+      "root": "ticker",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "last",
+      "base_vol": "vol",
+      "quote_vol": "base_vol"
+    }
+  ]
+}

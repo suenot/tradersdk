@@ -1,0 +1,20 @@
+{
+  "exchange": "hotcoin",
+  "markets": [
+    {
+      "market": "spot",
+      "book": {
+        "url": "https://api.hotcoinfin.com/v1/depth?symbol={symbol}&step=0",
+        "root": "data.depth",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "date",
+        "ts_unit": "s",
+        "note": "book only: the public trades answer is always an empty list"
+      }
+    }
+  ]
+}

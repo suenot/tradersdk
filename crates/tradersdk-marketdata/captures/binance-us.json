@@ -1,0 +1,31 @@
+{
+  "exchange": "binance-us",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.binance.us/api/v3/trades?symbol={symbol}&limit=1000",
+        "shape": "objects",
+        "id": "id",
+        "ts": "time",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "qty",
+        "size_unit": "base",
+        "side": "isBuyerMaker",
+        "buyer_maker_bool": true,
+        "limit": 1000
+      },
+      "book": {
+        "url": "https://api.binance.us/api/v3/depth?symbol={symbol}&limit=100",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "limit": 100,
+        "note": "no book time in the answer: ts_us is the fetch time"
+      }
+    }
+  ]
+}

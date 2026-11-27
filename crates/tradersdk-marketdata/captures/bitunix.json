@@ -1,0 +1,19 @@
+{
+  "exchange": "bitunix",
+  "markets": [
+    {
+      "market": "swap",
+      "book": {
+        "url": "https://fapi.bitunix.com/api/v1/futures/market/depth?symbol={symbol}&limit=50",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "limit": 50,
+        "note": "book only: no public trades path found; no book time: ts_us is the fetch time"
+      }
+    }
+  ]
+}

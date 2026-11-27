@@ -1,0 +1,16 @@
+{
+  "exchange": "backpack",
+  "cmc": "backpack-exchange",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.backpack.exchange/api/v1/tickers",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "volume",
+      "quote_vol": "quoteVolume",
+      "note": "one list for spot and *_PERP instruments"
+    }
+  ]
+}

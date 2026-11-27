@@ -1,0 +1,16 @@
+{
+  "exchange": "coinw",
+  "cmc": "coinw",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.coinw.com/api/v1/public?command=returnTicker",
+      "root": "data",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "last",
+      "quote_vol": "baseVolume",
+      "note": "baseVolume is in the quote currency (Poloniex naming)"
+    }
+  ]
+}
