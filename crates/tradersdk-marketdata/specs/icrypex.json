@@ -1,0 +1,14 @@
+{
+  "exchange": "icrypex",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.icrypex.com/v1/tickers",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "last",
+      "base_vol": "volume",
+      "note": "Turkish exchange, one list for spot and perps (symbols ending /P are perps); volume is base units over 24 h; USDT/TRY/BTC quotes"
+    }
+  ]
+}

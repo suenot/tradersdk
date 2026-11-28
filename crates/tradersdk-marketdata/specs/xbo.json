@@ -1,0 +1,15 @@
+{
+  "exchange": "xbo",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.xbo.com/trading-pairs",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "last24HTradeVolume",
+      "quote_vol": "last24HTradeVolumeUsd",
+      "note": "EU exchange XBO.com; quote_vol is the 24 h turnover already converted to USD; includes disabled pairs with zero volume"
+    }
+  ]
+}
