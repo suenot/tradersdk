@@ -1,0 +1,16 @@
+{
+  "exchange": "bydfi",
+  "cmc": "bydfi",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.bydfi.com/api/v3/ticker/24hr",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "volume",
+      "quote_vol": "quoteVolume",
+      "note": "Binance-style 24hr list of the spot market"
+    }
+  ]
+}

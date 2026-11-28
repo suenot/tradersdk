@@ -1,0 +1,16 @@
+{
+  "exchange": "changelly-pro",
+  "cmc": "changelly-pro",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.pro.changelly.com/api/3/public/ticker",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "last",
+      "base_vol": "volume",
+      "quote_vol": "volume_quote",
+      "note": "HitBTC v3 API clone"
+    }
+  ]
+}

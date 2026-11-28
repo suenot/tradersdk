@@ -1,0 +1,38 @@
+{
+  "exchange": "bybit-eu",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.bybit.eu/v5/market/recent-trade?category=spot&symbol={symbol}&limit=60",
+        "root": "result.list",
+        "shape": "objects",
+        "id": "execId",
+        "ts": "time",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "size",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "Buy": "buy",
+          "Sell": "sell"
+        },
+        "limit": 60
+      },
+      "book": {
+        "url": "https://api.bybit.eu/v5/market/orderbook?category=spot&symbol={symbol}&limit=50",
+        "root": "result",
+        "bids": "b",
+        "asks": "a",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "depth up to 200"
+      }
+    }
+  ]
+}

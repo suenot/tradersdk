@@ -1,0 +1,16 @@
+{
+  "exchange": "chainex",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.chainex.io/market/summary",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "market",
+      "last": "last_price",
+      "base_vol": "volume_amount",
+      "quote_vol": "24hvol",
+      "note": "South African venue; volume_amount is the coin volume, 24hvol the quote (ZAR etc.) volume"
+    }
+  ]
+}

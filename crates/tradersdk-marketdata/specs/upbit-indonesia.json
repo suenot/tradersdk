@@ -1,0 +1,15 @@
+{
+  "exchange": "upbit-indonesia",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://id-api.upbit.com/v1/ticker/all?quote_currencies=IDR,BTC,USDT",
+      "shape": "objects",
+      "symbol": "market",
+      "last": "trade_price",
+      "base_vol": "acc_trade_volume_24h",
+      "quote_vol": "acc_trade_price_24h",
+      "note": "same API as Upbit Korea on the Indonesian host"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "exchange": "globe",
+  "markets": [
+    {
+      "market": "swap",
+      "url": "https://globe.exchange/api/v1/ticker/contracts",
+      "shape": "objects",
+      "symbol": "instrument",
+      "last": "last_trade_price",
+      "base_vol": "base_volume",
+      "quote_vol": "quote_volume",
+      "note": "about 30 contracts, some Suspended"
+    }
+  ]
+}

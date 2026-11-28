@@ -1,0 +1,16 @@
+{
+  "exchange": "bybit-eu",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.bybit.eu/v5/market/tickers?category=spot",
+      "root": "result.list",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "volume24h",
+      "quote_vol": "turnover24h",
+      "note": "own EU book, about a tenth of the global pair list"
+    }
+  ]
+}
