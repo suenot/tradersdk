@@ -1,0 +1,16 @@
+{
+  "exchange": "btcmarkets",
+  "cmc": "btc-markets",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.btcmarkets.net/v3/markets/tickers?marketId=AAVE-AUD&marketId=ADA-AUD&marketId=ALGO-AUD&marketId=AUDM-AUD&marketId=AUDM-USDT&marketId=AVAX-AUD&marketId=AXS-AUD&marketId=BAT-AUD&marketId=BCH-AUD&marketId=BNB-AUD&marketId=BSV-AUD&marketId=BTC-AUD&marketId=BTC-USDT&marketId=COMP-AUD&marketId=DOGE-AUD&marketId=DOT-AUD&marketId=ENA-AUD&marketId=ENJ-AUD&marketId=ETC-AUD&marketId=ETH-AUD&marketId=ETH-BTC&marketId=ETH-USDT&marketId=FLR-AUD&marketId=HBAR-AUD&marketId=HYPE-AUD&marketId=IMX-AUD&marketId=LINK-AUD&marketId=LTC-AUD&marketId=LTC-BTC&marketId=MANA-AUD&marketId=MNT-AUD&marketId=NEAR-AUD&marketId=OMG-AUD&marketId=ONDO-AUD&marketId=PENDLE-AUD&marketId=POWR-AUD&marketId=RLUSD-AUD&marketId=SAND-AUD&marketId=SOL-AUD&marketId=SPX-AUD&marketId=SUI-AUD&marketId=UNI-AUD&marketId=USDC-AUD&marketId=USDT-AUD&marketId=XAUT-AUD&marketId=XLM-AUD&marketId=XRP-AUD&marketId=XRP-BTC&marketId=XRP-USDT",
+      "shape": "objects",
+      "symbol": "marketId",
+      "last": "lastPrice",
+      "base_vol": "volume24h",
+      "quote_vol": "volumeQte24h",
+      "note": "the tickers endpoint needs marketId parameters and has no all-markets form: the URL carries the 49 Online markets of GET /v3/markets as of 2026-11-28; regenerate the list when listings change"
+    }
+  ]
+}

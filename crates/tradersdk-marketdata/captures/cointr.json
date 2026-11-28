@@ -1,0 +1,35 @@
+{
+  "exchange": "cointr",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.cointr.com/api/v2/spot/market/fills?symbol={symbol}&limit=100",
+        "root": "data",
+        "shape": "objects",
+        "id": "tradeId",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "size",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 100
+      },
+      "book": {
+        "url": "https://api.cointr.com/api/v2/spot/market/orderbook?symbol={symbol}&type=step0&limit=50",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "limit": 50
+      }
+    }
+  ]
+}

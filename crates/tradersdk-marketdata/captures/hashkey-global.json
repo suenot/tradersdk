@@ -1,0 +1,32 @@
+{
+  "exchange": "hashkey-global",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api-glb.hashkey.com/quote/v1/trades?symbol={symbol}&limit=100",
+        "shape": "objects",
+        "ts": "t",
+        "ts_unit": "ms",
+        "price": "p",
+        "size": "q",
+        "size_unit": "base",
+        "side": "ibm",
+        "buyer_maker_bool": true,
+        "limit": 100,
+        "note": "no trade id: dedupe on time, price, size"
+      },
+      "book": {
+        "url": "https://api-glb.hashkey.com/quote/v1/depth?symbol={symbol}&limit=100",
+        "bids": "b",
+        "asks": "a",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "t",
+        "ts_unit": "ms",
+        "limit": 100
+      }
+    }
+  ]
+}

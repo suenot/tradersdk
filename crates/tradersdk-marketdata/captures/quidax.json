@@ -1,0 +1,20 @@
+{
+  "exchange": "quidax",
+  "markets": [
+    {
+      "market": "spot",
+      "book": {
+        "url": "https://app.quidax.io/api/v1/markets/{symbol}/depth",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "s",
+        "note": "no public trades route found (markets/{m}/trades is 404)"
+      }
+    }
+  ]
+}

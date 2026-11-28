@@ -1,0 +1,16 @@
+{
+  "exchange": "bit2me",
+  "cmc": "bit2me",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://gateway.bit2me.com/v2/trading/tickers",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "close",
+      "base_vol": "baseVolume",
+      "quote_vol": "quoteVolume",
+      "note": "some delisted pairs keep an old timestamp; filter on the row timestamp if needed"
+    }
+  ]
+}

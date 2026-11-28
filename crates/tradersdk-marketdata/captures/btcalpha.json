@@ -1,0 +1,25 @@
+{
+  "exchange": "btcalpha",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://btc-alpha.com/api/v1/exchanges/?pair={symbol}&limit=100",
+        "shape": "objects",
+        "id": "id",
+        "ts": "timestamp",
+        "ts_unit": "s",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "type",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 100,
+        "note": "timestamp is fractional seconds; side is the taker side (type)"
+      }
+    }
+  ]
+}

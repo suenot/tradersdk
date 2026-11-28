@@ -1,0 +1,15 @@
+{
+  "exchange": "kanga",
+  "cmc": "kanga",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://public.kanga.exchange/api/market/tickers",
+      "shape": "objects",
+      "symbol": "ticker_id",
+      "last": "last_price",
+      "base_vol": "base_volume",
+      "quote_vol": "target_volume"
+    }
+  ]
+}

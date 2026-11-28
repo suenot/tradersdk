@@ -1,0 +1,16 @@
+{
+  "exchange": "foxbit",
+  "cmc": "foxbit",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.foxbit.com.br/rest/v3/markets/ticker/24hr",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "market_symbol",
+      "last": "last_trade.price",
+      "base_vol": "rolling_24h.volume",
+      "quote_vol": "rolling_24h.quote_volume"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "exchange": "zebpay",
+  "cmc": "zebpay",
+  "note": "blocked from Mac: Cloudflare 403 on sapi.zebpay.com and futuresbe.zebpay.com; endpoints and field names are from the official repo github.com/zebpay/zebpay-api-references (spot public-endpoints.md, futures market.md), untested; test from a server in another region",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://sapi.zebpay.com/api/v2/market/allTickers",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "last",
+      "base_vol": "baseVolume",
+      "quote_vol": "quoteVolume",
+      "note": "symbols like BTC-INR"
+    },
+    {
+      "market": "swap",
+      "url": "https://futuresbe.zebpay.com/api/v1/market/marketInfo",
+      "root": "data",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "lastPrice",
+      "base_vol": "baseAssetVolume",
+      "note": "map symbol (BTCUSDT) to marketPrice, lastPrice, priceChangePercent, baseAssetVolume; the last three are null for idle markets (rows skipped)"
+    }
+  ]
+}

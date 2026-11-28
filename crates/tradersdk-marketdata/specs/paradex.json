@@ -1,0 +1,16 @@
+{
+  "exchange": "paradex",
+  "cmc": "paradex",
+  "markets": [
+    {
+      "market": "swap",
+      "url": "https://api.prod.paradex.trade/v1/markets/summary?market=ALL",
+      "root": "results",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "last_traded_price",
+      "quote_vol": "volume_24h",
+      "note": "volume_24h is USD; answer is 5 MB because it holds about 8600 option rows besides the -USD-PERP markets"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "exchange": "hollaex",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.hollaex.com/v2/trades?symbol={symbol}",
+        "root": "*",
+        "shape": "objects",
+        "ts": "timestamp",
+        "ts_unit": "iso",
+        "price": "price",
+        "size": "size",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "note": "orderbook endpoint ignores the symbol and returns every pair keyed by symbol, so no book entry"
+      }
+    }
+  ]
+}

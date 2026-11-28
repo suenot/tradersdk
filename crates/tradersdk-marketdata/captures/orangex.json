@@ -1,0 +1,54 @@
+{
+  "exchange": "orangex",
+  "markets": [
+    {
+      "market": "spot",
+      "book": {
+        "url": "https://api.orangex.com/api/v1/public/cmc_spot_orderbook?market_pair={symbol}&depth=100",
+        "root": "result",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "depth=100 gives 50 levels per side; spot trades (cmc_market_trades?market_pair=BTC-USDT) time out after 25 s on 2026-11-28, so book only"
+      }
+    },
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://api.orangex.com/api/v1/public/cmc_market_trades?market_pair={symbol}",
+        "root": "result",
+        "shape": "objects",
+        "id": "trade_id",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "base_volume",
+        "size_unit": "base",
+        "side": "type",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "note": "CMC feed; type taken as the taker side; slow endpoint (up to 1 s)"
+      },
+      "book": {
+        "url": "https://api.orangex.com/api/v1/public/cmc_contract_orderbook?market_pair={symbol}&depth=100",
+        "root": "result",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "depth=100 gives 50 levels per side"
+      }
+    }
+  ]
+}

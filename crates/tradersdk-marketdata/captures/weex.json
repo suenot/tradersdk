@@ -1,0 +1,56 @@
+{
+  "exchange": "weex",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api-spot.weex.com/api/v3/market/trades?symbol={symbol}&limit=100",
+        "shape": "objects",
+        "id": "id",
+        "ts": "time",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "qty",
+        "size_unit": "base",
+        "side": "isBuyerMaker",
+        "buyer_maker_bool": true,
+        "limit": 100
+      },
+      "book": {
+        "url": "https://api-spot.weex.com/api/v3/market/depth?symbol={symbol}",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "note": "no book time in the answer (lastUpdateId only); limit param is rejected, default depth about 15"
+      }
+    },
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://api-contract.weex.com/capi/v3/market/trades?symbol={symbol}&limit=100",
+        "shape": "objects",
+        "id": "id",
+        "ts": "time",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "qty",
+        "size_unit": "base",
+        "side": "isBuyerMaker",
+        "buyer_maker_bool": true,
+        "limit": 100,
+        "note": "qty assumed base units (BTCUSDT qty 0.0008 at price 59962 with quoteQty 47.97)"
+      },
+      "book": {
+        "url": "https://api-contract.weex.com/capi/v3/market/depth?symbol={symbol}",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "note": "no book time in the answer; limit param is rejected, default depth 15"
+      }
+    }
+  ]
+}

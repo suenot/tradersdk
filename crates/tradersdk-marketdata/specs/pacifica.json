@@ -1,0 +1,16 @@
+{
+  "exchange": "pacifica",
+  "cmc": "pacifica",
+  "markets": [
+    {
+      "market": "swap",
+      "url": "https://api.pacifica.fi/api/v1/info/prices",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "mid",
+      "quote_vol": "volume_24h",
+      "note": "last is the mid price; volume_24h is USD"
+    }
+  ]
+}

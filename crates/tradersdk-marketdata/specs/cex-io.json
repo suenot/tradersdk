@@ -1,0 +1,17 @@
+{
+  "exchange": "cex-io",
+  "cmc": "cex-io",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://trade.cex.io/api/spot/rest-public/get_ticker",
+      "root": "data",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "last",
+      "base_vol": "volume",
+      "quote_vol": "volumeUSD",
+      "note": "quote_vol is 24h volume converted to USD (volumeUSD), also for non-USD quote pairs"
+    }
+  ]
+}

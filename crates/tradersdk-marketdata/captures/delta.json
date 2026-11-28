@@ -1,0 +1,35 @@
+{
+  "exchange": "delta",
+  "markets": [
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://api.india.delta.exchange/v2/trades/{symbol}",
+        "root": "result",
+        "shape": "objects",
+        "ts": "timestamp",
+        "ts_unit": "us",
+        "price": "price",
+        "size": "size",
+        "size_unit": "contracts",
+        "side": "buyer_role",
+        "side_map": {
+          "taker": "buy",
+          "maker": "sell"
+        },
+        "note": "size is contracts; buyer_role taker means the buyer was the aggressor"
+      },
+      "book": {
+        "url": "https://api.india.delta.exchange/v2/l2orderbook/{symbol}?depth=50",
+        "root": "result",
+        "bids": "buy",
+        "asks": "sell",
+        "level_shape": "objects",
+        "price": "price",
+        "size": "size",
+        "limit": 50,
+        "note": "sizes are contracts"
+      }
+    }
+  ]
+}

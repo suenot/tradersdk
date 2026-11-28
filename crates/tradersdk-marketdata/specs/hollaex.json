@@ -1,0 +1,14 @@
+{
+  "exchange": "hollaex",
+  "cmc": "hollaex",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.hollaex.com/v2/tickers",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "last",
+      "base_vol": "volume"
+    }
+  ]
+}

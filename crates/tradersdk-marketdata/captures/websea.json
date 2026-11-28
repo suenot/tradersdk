@@ -1,0 +1,36 @@
+{
+  "exchange": "websea",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://oapi.websea.com/openApi/market/trade?symbol={symbol}",
+        "root": "result.data",
+        "shape": "objects",
+        "id": "id",
+        "ts": "ts",
+        "ts_unit": "s",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "direction",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        }
+      },
+      "book": {
+        "url": "https://oapi.websea.com/openApi/market/depth?symbol={symbol}&type=step0",
+        "root": "result",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "note": "sides are tagged by type=step0 (no depth cap seen)"
+      }
+    }
+  ]
+}

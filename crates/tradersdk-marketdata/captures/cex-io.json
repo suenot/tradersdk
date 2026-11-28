@@ -1,0 +1,41 @@
+{
+  "exchange": "cex-io",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://trade.cex.io/api/spot/rest-public/get_trade_history",
+        "method": "POST",
+        "body": "{\"pair\":\"{symbol}\"}",
+        "root": "data.trades",
+        "shape": "objects",
+        "id": "tradeId",
+        "ts": "dateISO",
+        "ts_unit": "iso",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "BUY": "buy",
+          "SELL": "sell"
+        },
+        "limit": 100
+      },
+      "book": {
+        "url": "https://trade.cex.io/api/spot/rest-public/get_order_book",
+        "method": "POST",
+        "body": "{\"pair\":\"{symbol}\"}",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 20
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "exchange": "delta",
+  "cmc": "delta",
+  "note": "Delta Exchange",
+  "markets": [
+    {
+      "market": "swap",
+      "url": "https://api.india.delta.exchange/v2/tickers",
+      "root": "result",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "close",
+      "base_vol": "volume",
+      "quote_vol": "turnover_usd",
+      "note": "India endpoint (262 perps); api.delta.exchange global lists only a few. Rows include perps, spot and options (call_options, put_options, move_options). volume is in contracts; turnover_usd is USD"
+    }
+  ]
+}

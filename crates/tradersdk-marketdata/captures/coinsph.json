@@ -1,0 +1,30 @@
+{
+  "exchange": "coinsph",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.pro.coins.ph/openapi/quote/v1/trades?symbol={symbol}&limit=500",
+        "shape": "objects",
+        "id": "id",
+        "ts": "time",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "qty",
+        "size_unit": "base",
+        "side": "isBuyerMaker",
+        "buyer_maker_bool": true,
+        "limit": 500
+      },
+      "book": {
+        "url": "https://api.pro.coins.ph/openapi/quote/v1/depth?symbol={symbol}&limit=100",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "limit": 100
+      }
+    }
+  ]
+}

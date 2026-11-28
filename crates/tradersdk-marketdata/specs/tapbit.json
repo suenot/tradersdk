@@ -1,0 +1,27 @@
+{
+  "exchange": "tapbit",
+  "cmc": "tapbit",
+  "note": "blocked from Mac: CloudFront 403 \"Request blocked\" on every openapi.tapbit.com path; endpoints and field names are from https://www.tapbit.com/openapi-docs (spot ticker_list, usdt_perpetual ticker_list), untested; test from a server in another region",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://openapi.tapbit.com/spot/api/spot/instruments/ticker_list",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "trade_pair_name",
+      "last": "last_price",
+      "base_vol": "volume24h",
+      "note": "docs: volume24h and amount24h hold the same value = 24h trading volume (base); rate limit 2 req/s"
+    },
+    {
+      "market": "swap",
+      "url": "https://openapi.tapbit.com/swap/api/usdt/instruments/ticker_list",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "contract_code",
+      "last": "last_price",
+      "quote_vol": "volume_24h",
+      "note": "docs: volume_24h is the 24h volume in USDT; rate limit 3 req/s"
+    }
+  ]
+}

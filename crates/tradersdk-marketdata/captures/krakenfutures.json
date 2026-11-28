@@ -1,0 +1,36 @@
+{
+  "exchange": "krakenfutures",
+  "markets": [
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://futures.kraken.com/derivatives/api/v3/history?symbol={symbol}",
+        "root": "history",
+        "shape": "objects",
+        "id": "trade_id",
+        "ts": "time",
+        "ts_unit": "iso",
+        "price": "price",
+        "size": "size",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 100,
+        "note": "PF_ linear: size is base; inverse PI_/FI_ size is USD contracts"
+      },
+      "book": {
+        "url": "https://futures.kraken.com/derivatives/api/v3/orderbook?symbol={symbol}",
+        "root": "orderBook",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "note": "full book, large answer (about 40 KB); no depth parameter"
+      }
+    }
+  ]
+}

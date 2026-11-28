@@ -1,0 +1,15 @@
+{
+  "exchange": "quidax",
+  "cmc": "quidax",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://app.quidax.io/api/v1/markets/tickers",
+      "root": "data",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "ticker.last",
+      "base_vol": "ticker.vol"
+    }
+  ]
+}

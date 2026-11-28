@@ -1,0 +1,37 @@
+{
+  "exchange": "koinbx",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.koinbx.com/trades?market_pair={symbol}",
+        "root": "data",
+        "shape": "objects",
+        "id": "trade_id",
+        "ts": "timestamp",
+        "ts_unit": "s",
+        "price": "price",
+        "size": "base_volume",
+        "size_unit": "base",
+        "side": "type",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "note": "type is the taker side (CoinGecko standard)"
+      },
+      "book": {
+        "url": "https://api.koinbx.com/orderbook?market_pair={symbol}&depth=100",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "s",
+        "limit": 100
+      }
+    }
+  ]
+}

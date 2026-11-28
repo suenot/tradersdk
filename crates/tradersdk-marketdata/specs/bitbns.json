@@ -1,0 +1,15 @@
+{
+  "exchange": "bitbns",
+  "cmc": "bitbns",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://bitbns.com/order/getTickerWithVolume/",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "last_traded_price",
+      "base_vol": "volume.volume",
+      "note": "INR pairs keyed by coin (BTC), USDT pairs keyed BTCUSDT; volume.volume is the base volume; very thin venue, stale last prices; entries with empty volume object are skipped"
+    }
+  ]
+}

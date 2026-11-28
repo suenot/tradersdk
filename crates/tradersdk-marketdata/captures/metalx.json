@@ -1,0 +1,21 @@
+{
+  "exchange": "metalx",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://dex.api.mainnet.metalx.com/dex/v1/trades/recent?symbol={symbol}&offset=0&limit=100",
+        "root": "data",
+        "shape": "objects",
+        "id": "trade_id",
+        "ts": "block_time",
+        "ts_unit": "iso",
+        "price": "price",
+        "size": "bid_amount",
+        "size_unit": "base",
+        "limit": 100,
+        "note": "no taker side field in the row (order_side meaning not verified), so side is Unknown; book endpoint returns aggregated step levels, not price levels, so no book entry"
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "exchange": "fameex",
+  "cmc": "fameex",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://openapi.fameex.com/v2/public/ticker",
+      "root": "data",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "last_price",
+      "base_vol": "base_volume",
+      "quote_vol": "quote_volume",
+      "note": "futures ticker (futuresopenapi.fameex.com/fapi/v1/ticker) needs contractName per call, so no swap entry"
+    }
+  ]
+}

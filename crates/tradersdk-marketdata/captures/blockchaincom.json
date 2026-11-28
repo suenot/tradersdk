@@ -1,0 +1,17 @@
+{
+  "exchange": "blockchaincom",
+  "markets": [
+    {
+      "market": "spot",
+      "book": {
+        "url": "https://api.blockchain.com/v3/exchange/l2/{symbol}",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "objects",
+        "price": "px",
+        "size": "qty",
+        "note": "full L2 book, no depth parameter; no public recent-trades REST endpoint (trades only on the WebSocket)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "exchange": "coinsph",
+  "cmc": "coinsph",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.pro.coins.ph/openapi/quote/v1/ticker/24hr",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "volume",
+      "quote_vol": "quoteVolume"
+    }
+  ]
+}

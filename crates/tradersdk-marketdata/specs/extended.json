@@ -1,0 +1,16 @@
+{
+  "exchange": "extended",
+  "cmc": "extended",
+  "markets": [
+    {
+      "market": "swap",
+      "url": "https://api.starknet.extended.exchange/api/v1/info/markets",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "name",
+      "last": "marketStats.lastPrice",
+      "base_vol": "marketStats.dailyVolumeBase",
+      "quote_vol": "marketStats.dailyVolume"
+    }
+  ]
+}

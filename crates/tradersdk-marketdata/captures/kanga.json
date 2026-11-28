@@ -1,0 +1,35 @@
+{
+  "exchange": "kanga",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://public.kanga.exchange/api/market/trades/{symbol}",
+        "root": "trades",
+        "shape": "objects",
+        "id": "trade_id",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "base_volume",
+        "size_unit": "base",
+        "side": "type",
+        "side_map": {
+          "Buy": "buy",
+          "Sell": "sell"
+        },
+        "note": "about 1000 rows, answer 47 KB"
+      },
+      "book": {
+        "url": "https://public.kanga.exchange/api/market/orderbook/{symbol}",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ms"
+      }
+    }
+  ]
+}

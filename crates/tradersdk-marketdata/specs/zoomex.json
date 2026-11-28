@@ -1,0 +1,27 @@
+{
+  "exchange": "zoomex",
+  "cmc": "zoomex",
+  "note": "Bybit v5 clone",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://openapi.zoomex.com/cloud/trade/v3/market/tickers?category=spot",
+      "root": "result.list",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "volume24h",
+      "quote_vol": "turnover24h"
+    },
+    {
+      "market": "swap",
+      "url": "https://openapi.zoomex.com/cloud/trade/v3/market/tickers?category=linear",
+      "root": "result.list",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPrice",
+      "base_vol": "volume24h",
+      "quote_vol": "turnover24h"
+    }
+  ]
+}

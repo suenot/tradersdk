@@ -1,0 +1,15 @@
+{
+  "exchange": "safetrade",
+  "cmc": "safetrade",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://safe.trade/api/v2/peatio/public/markets/tickers",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "ticker.last",
+      "base_vol": "ticker.vol",
+      "note": "blocked from Mac (403 Cloudflare challenge). Endpoint and Peatio ticker field names ({\"btcusdt\":{\"at\":..,\"ticker\":{\"last\",\"vol\",..}}}) are from the Peatio v2 API, NOT verified against a real answer; vol is assumed to be base volume"
+    }
+  ]
+}

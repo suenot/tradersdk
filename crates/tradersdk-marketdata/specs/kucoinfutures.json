@@ -1,0 +1,17 @@
+{
+  "exchange": "kucoinfutures",
+  "cmc": "kucoinfutures",
+  "markets": [
+    {
+      "market": "swap",
+      "url": "https://api-futures.kucoin.com/api/v1/contracts/active",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastTradePrice",
+      "base_vol": "volumeOf24h",
+      "quote_vol": "turnoverOf24h",
+      "note": "1.5 MB answer (about 730 contracts); inverse contracts (XBTUSDM) report turnover in coin"
+    }
+  ]
+}

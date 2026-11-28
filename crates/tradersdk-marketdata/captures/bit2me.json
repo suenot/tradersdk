@@ -1,0 +1,33 @@
+{
+  "exchange": "bit2me",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://gateway.bit2me.com/v1/trading/trade/last?symbol={symbol}",
+        "shape": "arrays",
+        "ts": "3",
+        "ts_unit": "ms",
+        "price": "1",
+        "size": "2",
+        "size_unit": "base",
+        "side": "0",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "note": "rows are [side, price, amount, ts_ms]; no trade id: dedupe on time, price, size; side assumed taker side"
+      },
+      "book": {
+        "url": "https://gateway.bit2me.com/v2/trading/order-book?symbol={symbol}",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ms"
+      }
+    }
+  ]
+}

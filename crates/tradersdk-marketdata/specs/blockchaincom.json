@@ -1,0 +1,14 @@
+{
+  "exchange": "blockchaincom",
+  "cmc": "blockchaincom",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.blockchain.com/v3/exchange/tickers",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "last_trade_price",
+      "base_vol": "volume_24h"
+    }
+  ]
+}

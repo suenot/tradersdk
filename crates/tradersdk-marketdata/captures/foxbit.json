@@ -1,0 +1,36 @@
+{
+  "exchange": "foxbit",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.foxbit.com.br/rest/v3/markets/{symbol}/trades/history?page_size=100",
+        "root": "data",
+        "shape": "objects",
+        "id": "id",
+        "ts": "created_at",
+        "ts_unit": "iso",
+        "price": "price",
+        "size": "volume",
+        "size_unit": "base",
+        "side": "taker_side",
+        "side_map": {
+          "BUY": "buy",
+          "SELL": "sell"
+        },
+        "limit": 100
+      },
+      "book": {
+        "url": "https://api.foxbit.com.br/rest/v3/markets/{symbol}/orderbook?depth=50",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 50
+      }
+    }
+  ]
+}

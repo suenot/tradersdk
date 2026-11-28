@@ -1,0 +1,27 @@
+{
+  "exchange": "mgbx",
+  "cmc": "mgbx",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://open.mgbx.com/spot/v1/p/quotation/tickers",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "s",
+      "last": "c",
+      "base_vol": "a",
+      "quote_vol": "v",
+      "note": "a = 24h base amount, v = 24h quote turnover (checked: a x c = v)"
+    },
+    {
+      "market": "swap",
+      "url": "https://open.mgbx.com/fut/v1/public/q/tickers",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "s",
+      "last": "c",
+      "quote_vol": "v",
+      "note": "a is in contracts and the contract size differs per symbol (btc_usdt 0.0001), so only the quote turnover v is used; symbols are lowercase (btc_usdt)"
+    }
+  ]
+}

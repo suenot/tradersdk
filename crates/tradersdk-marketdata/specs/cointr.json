@@ -1,0 +1,16 @@
+{
+  "exchange": "cointr",
+  "cmc": "cointr",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.cointr.com/api/v2/spot/market/tickers",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "lastPr",
+      "base_vol": "baseVolume",
+      "quote_vol": "quoteVolume"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "exchange": "pacifica",
+  "markets": [
+    {
+      "market": "swap",
+      "book": {
+        "url": "https://api.pacifica.fi/api/v1/book?symbol={symbol}",
+        "root": "data",
+        "bids": "l.0",
+        "asks": "l.1",
+        "level_shape": "objects",
+        "price": "p",
+        "size": "a",
+        "ts": "t",
+        "ts_unit": "ms",
+        "note": "trades endpoint lists every fill twice (fulfill_taker and fulfill_maker rows, opposite sides) with no id, so no trades entry"
+      }
+    }
+  ]
+}

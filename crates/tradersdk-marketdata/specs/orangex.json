@@ -1,0 +1,28 @@
+{
+  "exchange": "orangex",
+  "cmc": "orangex",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.orangex.com/api/v1/public/cmc_spot_summary",
+      "root": "result",
+      "shape": "objects",
+      "symbol": "trading_pairs",
+      "last": "last_price",
+      "base_vol": "base_volume",
+      "quote_vol": "quote_volume",
+      "note": "CMC feed; the public/tickers method needs an instrument_name and public/coin_gecko_* answers 403; about 90 KB"
+    },
+    {
+      "market": "swap",
+      "url": "https://api.orangex.com/api/v1/public/cmc_contracts",
+      "root": "result",
+      "shape": "objects",
+      "symbol": "ticker_id",
+      "last": "last_price",
+      "base_vol": "base_volume",
+      "quote_vol": "quote_volume",
+      "note": "CMC contracts feed, perpetuals incl. quanto contracts (1000SHIB); about 640 rows"
+    }
+  ]
+}

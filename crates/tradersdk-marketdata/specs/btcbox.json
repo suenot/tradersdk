@@ -1,0 +1,14 @@
+{
+  "exchange": "btcbox",
+  "cmc": "btcbox",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://www.btcbox.co.jp/api/v1/tickers",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "last",
+      "base_vol": "vol"
+    }
+  ]
+}

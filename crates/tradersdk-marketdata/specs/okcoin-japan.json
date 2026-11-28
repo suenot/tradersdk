@@ -1,0 +1,17 @@
+{
+  "exchange": "okcoin-japan",
+  "cmc": "okcoin-japan",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.okj.com/api/v5/market/tickers?instType=SPOT",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "instId",
+      "last": "last",
+      "base_vol": "vol24h",
+      "quote_vol": "volCcy24h",
+      "note": "www.okcoin.jp now answers API_ENDPOINT_MOVED; v5 is served from api.okj.com"
+    }
+  ]
+}

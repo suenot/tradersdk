@@ -1,0 +1,36 @@
+{
+  "exchange": "coinmate",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://coinmate.io/api/transactions?currencyPair={symbol}&minutesIntoHistory=60",
+        "root": "data",
+        "shape": "objects",
+        "id": "transactionId",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "tradeType",
+        "side_map": {
+          "BUY": "buy",
+          "SELL": "sell"
+        },
+        "note": "tradeType is the taker side per docs"
+      },
+      "book": {
+        "url": "https://coinmate.io/api/orderBook?currencyPair={symbol}&groupByPriceLimit=False",
+        "root": "data",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "objects",
+        "price": "price",
+        "size": "amount",
+        "ts": "timestamp",
+        "ts_unit": "s"
+      }
+    }
+  ]
+}

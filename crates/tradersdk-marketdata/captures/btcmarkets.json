@@ -1,0 +1,36 @@
+{
+  "exchange": "btcmarkets",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.btcmarkets.net/v3/markets/{symbol}/trades?limit=200",
+        "shape": "objects",
+        "id": "id",
+        "ts": "timestamp",
+        "ts_unit": "iso",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "Bid": "buy",
+          "Ask": "sell"
+        },
+        "limit": 200,
+        "note": "Bid taken as the buy aggressor (ccxt convention)"
+      },
+      "book": {
+        "url": "https://api.btcmarkets.net/v3/markets/{symbol}/orderbook?level=2",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "snapshotId",
+        "ts_unit": "us",
+        "note": "full book, about 50 KB for BTC-AUD; snapshotId is microseconds"
+      }
+    }
+  ]
+}

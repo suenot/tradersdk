@@ -1,0 +1,17 @@
+{
+  "exchange": "koinbx",
+  "cmc": "koinbx",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.koinbx.com/ticker",
+      "root": "tickers",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "last_price",
+      "base_vol": "quote_volume",
+      "quote_vol": "base_volume",
+      "note": "CoinGecko-style names are swapped: for ADA_BTC, quote_volume is in ADA (the base coin) and base_volume in BTC; checked last x quote_volume = base_volume"
+    }
+  ]
+}

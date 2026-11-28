@@ -1,0 +1,16 @@
+{
+  "exchange": "coinmate",
+  "cmc": "coinmate",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://coinmate.io/api/tickerAll",
+      "root": "data",
+      "shape": "map",
+      "symbol": "$key",
+      "last": "last",
+      "base_vol": "amount",
+      "note": "amount is the 24h base volume; quote derived"
+    }
+  ]
+}

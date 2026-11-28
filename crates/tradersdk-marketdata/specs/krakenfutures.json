@@ -1,0 +1,17 @@
+{
+  "exchange": "krakenfutures",
+  "cmc": "krakenfutures",
+  "markets": [
+    {
+      "market": "swap",
+      "url": "https://futures.kraken.com/derivatives/api/v3/tickers",
+      "root": "tickers",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "last",
+      "base_vol": "vol24h",
+      "quote_vol": "volumeQuote",
+      "note": "PF_ linear perps, PI_ inverse perps, FI_/FF_ fixed-maturity; for inverse rows vol24h is USD contracts"
+    }
+  ]
+}

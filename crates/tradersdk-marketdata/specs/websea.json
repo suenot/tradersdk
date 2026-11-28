@@ -1,0 +1,16 @@
+{
+  "exchange": "websea",
+  "cmc": "websea",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://oapi.websea.com/openApi/market/24kline",
+      "root": "result",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "data.close",
+      "base_vol": "data.amount",
+      "quote_vol": "data.vol"
+    }
+  ]
+}

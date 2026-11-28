@@ -1,0 +1,14 @@
+{
+  "exchange": "btcalpha",
+  "cmc": "btcalpha",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://btc-alpha.com/api/v1/ticker/",
+      "shape": "objects",
+      "symbol": "pair",
+      "last": "last",
+      "base_vol": "vol"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "exchange": "mgbx",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://open.mgbx.com/spot/v1/p/quotation/deal?symbol={symbol}&num=100",
+        "root": "data",
+        "shape": "objects",
+        "ts": "t",
+        "ts_unit": "ms",
+        "price": "p",
+        "size": "a",
+        "size_unit": "base",
+        "side": "m",
+        "side_map": {
+          "BID": "buy",
+          "ASK": "sell"
+        },
+        "limit": 100,
+        "note": "no trade id: dedupe on time, price, size; m is BID-buy, ASK-sell per docs"
+      },
+      "book": {
+        "url": "https://open.mgbx.com/spot/v1/p/quotation/depth?symbol={symbol}&level=50",
+        "root": "data",
+        "bids": "b",
+        "asks": "a",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "t",
+        "ts_unit": "ms",
+        "limit": 50
+      }
+    },
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://open.mgbx.com/fut/v1/public/q/deal?symbol={symbol}&num=100",
+        "root": "data",
+        "shape": "objects",
+        "ts": "t",
+        "ts_unit": "ms",
+        "price": "p",
+        "size": "a",
+        "size_unit": "contracts",
+        "side": "m",
+        "side_map": {
+          "BID": "buy",
+          "ASK": "sell"
+        },
+        "limit": 100,
+        "note": "size is in contracts; contract size differs per symbol (btc_usdt 0.0001) and is not given by the ticker, so no contract_size; no trade id"
+      },
+      "book": {
+        "url": "https://open.mgbx.com/fut/v1/public/q/depth?symbol={symbol}&level=50",
+        "root": "data",
+        "bids": "b",
+        "asks": "a",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "t",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "sizes are contracts"
+      }
+    }
+  ]
+}

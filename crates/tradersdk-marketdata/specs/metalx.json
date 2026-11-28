@@ -1,0 +1,17 @@
+{
+  "exchange": "metalx",
+  "cmc": "metalx",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://dex.api.mainnet.metalx.com/dex/v1/trades/daily",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "symbol",
+      "last": "close",
+      "base_vol": "volume_bid",
+      "quote_vol": "volume_ask",
+      "note": "XPR Network DEX; volume_bid is the base amount, volume_ask the quote amount (checked: base x close = quote)"
+    }
+  ]
+}

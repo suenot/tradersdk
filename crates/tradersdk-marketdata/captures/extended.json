@@ -1,0 +1,35 @@
+{
+  "exchange": "extended",
+  "markets": [
+    {
+      "market": "swap",
+      "trades": {
+        "url": "https://api.starknet.extended.exchange/api/v1/info/markets/{symbol}/trades",
+        "root": "data",
+        "shape": "objects",
+        "id": "i",
+        "ts": "T",
+        "ts_unit": "ms",
+        "price": "p",
+        "size": "q",
+        "size_unit": "base",
+        "side": "S",
+        "side_map": {
+          "BUY": "buy",
+          "SELL": "sell"
+        },
+        "limit": 100
+      },
+      "book": {
+        "url": "https://api.starknet.extended.exchange/api/v1/info/markets/{symbol}/orderbook",
+        "root": "data",
+        "bids": "bid",
+        "asks": "ask",
+        "level_shape": "objects",
+        "price": "price",
+        "size": "qty",
+        "note": "full book (about 300 KB), no depth parameter"
+      }
+    }
+  ]
+}

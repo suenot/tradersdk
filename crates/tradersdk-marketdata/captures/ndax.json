@@ -1,0 +1,36 @@
+{
+  "exchange": "ndax",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.ndax.io:8443/AP/trades?market_pair={symbol}",
+        "shape": "objects",
+        "id": "trade_id",
+        "ts": "timestamp",
+        "ts_unit": "iso",
+        "price": "price",
+        "size": "base_volume",
+        "size_unit": "base",
+        "side": "type",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "note": "type is the taker side (CoinGecko-style feed)"
+      },
+      "book": {
+        "url": "https://api.ndax.io:8443/AP/orderbook?market_pair={symbol}&depth=100&level=2",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "1",
+        "size": "0",
+        "ts": "timestamp",
+        "ts_unit": "ms",
+        "limit": 100,
+        "note": "levels are [size, price]"
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "exchange": "binance-alpha",
+  "cmc": "binance-alpha",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://www.binance.com/bapi/defi/v1/public/wallet-direct/buw/wallet/cex/alpha/all/token/list",
+      "root": "data",
+      "shape": "objects",
+      "symbol": "alphaId",
+      "last": "price",
+      "quote_vol": "volume24h",
+      "poll_s": 60,
+      "note": "Binance Alpha token list: one call, about 690 tokens (about 380 not offline), 860 KB. Price and volume24h are on-chain DEX aggregates in USD, not the Alpha order-book volume (ticker per symbol: alpha-trade/ticker?symbol=ALPHA_123USDT). symbol is the alphaId; the Alpha pair is alphaId + USDT"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "exchange": "ndax",
+  "cmc": "ndax",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api.ndax.io:8443/AP/summary",
+      "shape": "objects",
+      "symbol": "trading_pairs",
+      "last": "last_price",
+      "base_vol": "base_volume",
+      "quote_vol": "quote_volume"
+    }
+  ]
+}

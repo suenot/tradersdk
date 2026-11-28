@@ -1,0 +1,38 @@
+{
+  "exchange": "okcoin-japan",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://api.okj.com/api/v5/market/trades?instId={symbol}&limit=500",
+        "root": "data",
+        "shape": "objects",
+        "id": "tradeId",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "price": "px",
+        "size": "sz",
+        "size_unit": "base",
+        "side": "side",
+        "side_map": {
+          "buy": "buy",
+          "sell": "sell"
+        },
+        "limit": 500
+      },
+      "book": {
+        "url": "https://api.okj.com/api/v5/market/books?instId={symbol}&sz=50",
+        "root": "data.0",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1",
+        "ts": "ts",
+        "ts_unit": "ms",
+        "limit": 50,
+        "note": "levels are [price, size, 0, orders]"
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "exchange": "hashkey-global",
+  "cmc": "hashkey-global",
+  "markets": [
+    {
+      "market": "spot",
+      "url": "https://api-glb.hashkey.com/quote/v1/ticker/24hr",
+      "shape": "objects",
+      "symbol": "s",
+      "last": "c",
+      "base_vol": "v",
+      "quote_vol": "qv",
+      "note": "about 32 spot instruments; v and qv are 24h base and quote volume"
+    }
+  ]
+}

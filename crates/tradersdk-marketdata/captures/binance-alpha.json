@@ -1,0 +1,23 @@
+{
+  "exchange": "binance-alpha",
+  "markets": [
+    {
+      "market": "spot",
+      "trades": {
+        "url": "https://www.binance.com/bapi/defi/v1/public/alpha-trade/agg-trades?symbol={symbol}USDT&limit=500",
+        "root": "data",
+        "shape": "objects",
+        "id": "a",
+        "ts": "T",
+        "ts_unit": "ms",
+        "price": "p",
+        "size": "q",
+        "size_unit": "base",
+        "side": "m",
+        "buyer_maker_bool": true,
+        "limit": 500,
+        "note": "Alpha order-book trades of pair alphaId+USDT; no public depth endpoint (alpha-trade/depth is 404), so trades only; many tokens trade rarely"
+      }
+    }
+  ]
+}
