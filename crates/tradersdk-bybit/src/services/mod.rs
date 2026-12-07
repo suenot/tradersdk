@@ -1,5 +1,6 @@
 //! Bybit services for different API functionality.
 
+mod market_stream;
 pub mod rest;
 pub mod ws_private;
 pub mod ws_stream;

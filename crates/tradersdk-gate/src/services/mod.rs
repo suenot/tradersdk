@@ -1,5 +1,6 @@
 //! Gate.io service modules for REST and WebSocket operations.
 
+mod market_stream;
 mod rest;
 mod ws_private;
 mod ws_stream;

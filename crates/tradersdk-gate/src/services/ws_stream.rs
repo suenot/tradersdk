@@ -11,15 +11,36 @@ use tradersdk_core::utils::timestamp_ms;
 
 /// Gate.io public market data stream service.
 pub struct MarketStreamService {
-    market_type: MarketType,
+    pub(super) market_type: MarketType,
+    pub(super) ws_url_override: Option<String>,
+    pub(super) rest_api_url_override: Option<String>,
 }
 
 impl MarketStreamService {
     pub fn new(market_type: MarketType) -> Self {
-        Self { market_type }
+        Self {
+            market_type,
+            ws_url_override: None,
+            rest_api_url_override: None,
+        }
     }
 
-    fn ws_url(&self) -> &str {
+    /// Override the public WebSocket endpoint, primarily for local test servers.
+    pub fn with_ws_url(mut self, ws_url: impl Into<String>) -> Self {
+        self.ws_url_override = Some(ws_url.into());
+        self
+    }
+
+    /// Override the REST API base URL used to fetch order-book snapshots.
+    pub fn with_rest_api_url(mut self, rest_api_url: impl Into<String>) -> Self {
+        self.rest_api_url_override = Some(rest_api_url.into());
+        self
+    }
+
+    pub(super) fn ws_url(&self) -> &str {
+        if let Some(ws_url) = self.ws_url_override.as_deref() {
+            return ws_url;
+        }
         match self.market_type {
             MarketType::Spot => SPOT_WS_URL,
             MarketType::Swap => FUTURES_WS_URL,

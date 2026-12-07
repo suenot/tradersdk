@@ -246,7 +246,10 @@ impl ExchangeCapabilities {
 /// ```
 #[macro_export]
 macro_rules! exchange_capabilities {
-    ($($field:ident : $status:ident),* $(,)?) => {
+    () => {
+        $crate::models::ExchangeCapabilities::default()
+    };
+    ($($field:ident : $status:ident),+ $(,)?) => {
         {
             #[allow(unused_imports)]
             use $crate::models::CapabilityStatus::*;

@@ -3,9 +3,9 @@
 //! Unified trading interface implemented by every exchange adapter.
 
 use crate::models::{
-    AccountBalance, ExchangeCapabilities, FundingRateEntry, MarketType, OpenInterestEntry,
-    OrderInfo, OrderResult, OrderSide, OrderTestResult, OrderUpdateEvent, Orderbook, TickerInfo,
-    WsTestResult,
+    AccountBalance, ExchangeCapabilities, FundingRateEntry, MarketDataEvent,
+    MarketDataSubscription, MarketType, OpenInterestEntry, OrderInfo, OrderResult, OrderSide,
+    OrderTestResult, OrderUpdateEvent, Orderbook, TickerInfo, WsTestResult,
 };
 use anyhow::Result;
 use async_trait::async_trait;
@@ -290,4 +290,37 @@ pub trait ExchangeTrader: Send + Sync {
             self.exchange_name()
         )
     }
+}
+
+/// Continuous public market data stream (trades + L2 book), no credentials needed.
+///
+/// Separate from [`ExchangeTrader`] because recorders and detectors run on hosts
+/// that never trade, and one venue may need a different connection per market type.
+///
+/// Contract for implementations:
+/// - `subscribe` spawns a background task that owns the WebSocket(s), reconnects
+///   with exponential backoff (starting at 1 s, capped at 30 s) and emits
+///   `MarketDataEvent::Reconnected`.
+/// - Trades are raw per-fill events (never aggregated trade streams).
+/// - The book starts with a `Snapshot` per symbol (from the WS snapshot, or REST
+///   snapshot + buffered deltas per the venue's sync procedure), then `Delta`s.
+/// - On a sequence break the task emits `MarketDataEvent::Gap`, resyncs the symbol
+///   and sends a new `Snapshot`.
+/// - `ts_local_ns` is taken right after the frame is read, before JSON parsing.
+/// - The task stops when the receiver is dropped or the handle is aborted.
+#[async_trait]
+pub trait MarketDataStream: Send + Sync {
+    /// Lowercase exchange name, e.g. `binance`.
+    fn exchange_name(&self) -> &str;
+
+    /// Market type this stream connects to.
+    fn market_type(&self) -> MarketType;
+
+    /// Start streaming. `buffer` is the bounded channel size; when the consumer
+    /// lags and the channel is full, the task waits (backpressure), it never drops.
+    async fn subscribe(
+        &self,
+        subscription: MarketDataSubscription,
+        buffer: usize,
+    ) -> Result<(tokio::sync::mpsc::Receiver<MarketDataEvent>, JoinHandle<()>)>;
 }

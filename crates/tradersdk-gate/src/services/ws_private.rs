@@ -52,6 +52,9 @@ pub struct UserDataService {
     market_type: MarketType,
 }
 
+// These small endpoint/auth helpers are exercised directly by unit tests; the
+// streaming task currently captures their equivalent values before it starts.
+#[cfg_attr(not(test), allow(dead_code))]
 impl UserDataService {
     /// Create a new UserDataService instance.
     ///

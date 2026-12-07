@@ -10,8 +10,9 @@ use crate::models::WsMessage;
 
 /// Market data stream service for Bybit.
 pub struct MarketStreamService {
-    testnet: bool,
-    market_type: MarketType,
+    pub(super) testnet: bool,
+    pub(super) market_type: MarketType,
+    ws_url_override: Option<String>,
 }
 
 impl MarketStreamService {
@@ -20,11 +21,21 @@ impl MarketStreamService {
         Self {
             testnet,
             market_type,
+            ws_url_override: None,
         }
+    }
+
+    /// Use a custom WebSocket endpoint, primarily for local testing.
+    pub fn with_ws_url(mut self, ws_url: impl Into<String>) -> Self {
+        self.ws_url_override = Some(ws_url.into());
+        self
     }
 
     /// Get WebSocket URL for market data.
     pub fn get_ws_url(&self) -> &str {
+        if let Some(ws_url) = &self.ws_url_override {
+            return ws_url;
+        }
         match (self.market_type, self.testnet) {
             (MarketType::Swap, false) => MAINNET_WS_URL,
             (MarketType::Swap, true) => TESTNET_WS_URL,
