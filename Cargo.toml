@@ -4,7 +4,7 @@ resolver = "2"
 
 [package]
 name = "tradersdk"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 authors = ["suenot"]
 description = "High-performance Rust SDK for cryptocurrency trading across multiple exchanges"
@@ -53,6 +53,8 @@ monitoring = ["dep:tradersdk-monitoring"]
 proxy = ["dep:tradersdk-proxy"]
 warming = ["dep:tradersdk-warming"]
 price-cache = ["dep:tradersdk-price-cache"]
+# Stream (stream.marketmaker.cc) as a market data source, with prices and the bill
+stream = ["dep:tradersdk-stream"]
 leverage-cache = ["dep:tradersdk-leverage-cache"]
 
 # Testing features
@@ -77,6 +79,7 @@ tradersdk-proxy = { path = "crates/tradersdk-proxy", optional = true }
 tradersdk-warming = { path = "crates/tradersdk-warming", optional = true }
 tradersdk-price-cache = { path = "crates/tradersdk-price-cache", optional = true }
 tradersdk-leverage-cache = { path = "crates/tradersdk-leverage-cache", optional = true }
+tradersdk-stream = { path = "crates/tradersdk-stream", optional = true }
 
 # Async runtime
 tokio = { version = "1.35", features = ["full"] }

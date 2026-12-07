@@ -1,0 +1,32 @@
+[package]
+name = "tradersdk-stream"
+version = "0.1.0"
+edition = "2021"
+description = "Stream (stream.marketmaker.cc) as a TraderSDK market data source: the same MarketDataStream interface as a direct exchange connection, with gap marking, book resync, prices and the bill"
+license = "MIT"
+
+[features]
+default = ["nats", "account"]
+# Live client on the regional Stream broker (NATS).
+nats = ["dep:async-nats", "dep:futures-util", "dep:bytes", "dep:async-trait", "dep:tokio"]
+# Account balance and Stream charges from auth.marketmaker.cc.
+account = ["dep:reqwest"]
+
+[dependencies]
+tradersdk-core = { path = "../tradersdk-core" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+anyhow = "1.0"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+async-nats = { version = "0.53", optional = true }
+futures-util = { version = "0.3", optional = true }
+bytes = { version = "1", optional = true }
+async-trait = { version = "0.1", optional = true }
+tokio = { version = "1.35", features = ["sync", "rt", "time", "macros"], optional = true }
+reqwest = { version = "0.11", default-features = false, features = ["json", "rustls-tls"], optional = true }
+
+[dev-dependencies]
+tokio = { version = "1.35", features = ["full"] }
+async-nats = "0.53"
+futures-util = "0.3"
+bytes = "1"

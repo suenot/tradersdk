@@ -4,6 +4,13 @@ All notable changes to TraderSDK. Format: [Keep a Changelog](https://keepachange
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-08
+### Added
+- `tradersdk-stream` (feature `stream`): Stream (stream.marketmaker.cc) as a `MarketDataStream`. A bot switches from a direct exchange socket to Stream by changing one constructor; events, the snapshot-first book and gap handling stay the same. Lost messages are detected by per-subject sequence numbers and the book is rebuilt from a snapshot requested from the edge.
+- Live bill in the SDK: `Stream::bill()` shows the open channels, the cost per hour, the amount accrued this month and the projected month, using the published price version `PRICE_V1`. `account::Account` reads the marketmaker.cc balance and Stream charges.
+- Stream wire format v1 (`tradersdk_stream::envelope`): one definition used by both the Stream edge and the client.
+- End to end test against a real NATS server (`STREAM_TEST_NATS_URL`) and the `read_stream` example.
+
 ## [0.2.0] - 2026-12-07
 ### Added
 - `MarketDataStream` trait in `tradersdk-core`: continuous public trades and L2 book with reconnect, gap marking and resync from a snapshot; event types `MarketDataEvent`, `MarketDataSubscription`, `LocalBook`.

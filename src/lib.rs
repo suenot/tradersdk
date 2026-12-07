@@ -47,6 +47,9 @@ pub use tradersdk_notifications as notifications;
 #[cfg(feature = "api")]
 pub use tradersdk_api as api;
 
+#[cfg(feature = "stream")]
+pub use tradersdk_stream as stream;
+
 /// Prelude module for convenient imports.
 pub mod prelude {
     pub use crate::exchanges::{create_trader, ExchangeCredentials, ExchangeError, ExchangeTrader};

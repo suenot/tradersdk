@@ -127,6 +127,30 @@ or pick individual crates to keep your build lean.
 | `tradersdk-python` | Python bindings via PyO3 |
 | `tradersdk-utils` | Retry, rate limiting, circuit breaking |
 | `tradersdk-schema-export` | JSON Schema export for the shared models |
+| `tradersdk-stream` | Stream (stream.marketmaker.cc) as a market data source, with its prices and a live bill (feature `stream`) |
+
+## Stream
+
+[Stream](https://stream.marketmaker.cc) delivers exchange trades and order books from servers next to the exchanges. In TraderSDK it is one more `MarketDataStream`: the bot code that reads Binance directly reads Stream after one changed constructor, with the same events, the same book snapshot first, and the same `Gap` on a lost message followed by a fresh snapshot.
+
+```toml
+tradersdk = { git = "https://github.com/suenot/tradersdk", default-features = false, features = ["stream"] }
+```
+
+```rust,ignore
+use tradersdk::stream::{MarketDataStream, MarketDataSubscription, MarketType, Stream};
+
+let stream = Stream::connect(STREAM_URL, MM_TOKEN).await?;
+// before: let source = BinanceStream::new(MarketType::Spot);
+let source = stream.market("binance", MarketType::Spot);
+let (mut rx, _task) = source
+    .subscribe(MarketDataSubscription::trades_and_book(&["BTCUSDT"]), 4096)
+    .await?;
+
+let bill = stream.bill(); // open channels, $/hour, accrued this month, projected month
+```
+
+The bill is computed locally with the published price version (`PRICE_V1`: weight 1 for trades, 5 for a book, $0.02 per weight per channel-month, at most $19 a month, under $1 free), so a bot sees what its channels cost while it runs. `tradersdk::stream::account::Account` reads the balance and the Stream charges of the marketmaker.cc account. The crate also owns the Stream wire format (`envelope`): subjects `md.v1.<venue>.<market>.<symbol>.<kind>`, decimal strings, microsecond clocks, a sequence number per subject and edge run. Example: `cargo run -p tradersdk-stream --example read_stream`.
 
 ## Utilities
 
