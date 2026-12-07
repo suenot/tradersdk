@@ -4,6 +4,12 @@ All notable changes to TraderSDK. Format: [Keep a Changelog](https://keepachange
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+### Added
+- `account::Account::usage(month)`: a bot reads its Stream usage for a UTC month from the marketmaker.cc account: events, sessions, active subscription time in microseconds and the MM charged per operation (trade, ticker, book).
+### Changed
+- `account::Account` works with an API key (`mk_live_`), not only a session token (auth-service 1.13.0). A key scoped to `stream` sees the balance and only Stream charges; it cannot move money.
+
 ## [0.3.0] - 2026-12-08
 ### Added
 - `tradersdk-stream` (feature `stream`): Stream (stream.marketmaker.cc) as a `MarketDataStream`. A bot switches from a direct exchange socket to Stream by changing one constructor; events, the snapshot-first book and gap handling stay the same. Lost messages are detected by per-subject sequence numbers and the book is rebuilt from a snapshot requested from the edge.

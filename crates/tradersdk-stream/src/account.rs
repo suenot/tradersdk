@@ -4,9 +4,10 @@
 //! from the broker's subscription state; the local [`crate::Meter`] shows the same
 //! formula live for one process.
 //!
-//! These endpoints take a session token (Bearer JWT). API keys (`mk_live_`) are
-//! accepted on `/me` once auth-service ships the API-key read scope (Stream build
-//! order step 2).
+//! The token is a session JWT or an API key (`mk_live_`, auth-service 1.13.0+).
+//! A key scoped to `stream` reads the balance and only Stream ledger entries and
+//! usage; a key with the `account:read` scope reads the whole account. Both are
+//! read only: a key cannot move money.
 
 use serde::{Deserialize, Serialize};
 
@@ -27,6 +28,42 @@ pub struct LedgerEntry {
 #[derive(Deserialize)]
 struct Ledger {
     ledger: Vec<LedgerEntry>,
+}
+
+/// Metered usage of one operation in one UTC month (`GET /api/v1/me/usage`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UsageRow {
+    pub service: String,
+    /// For Stream: `stream.market.trade`, `.ticker`, `.book`, `.status`, `.snapshot`.
+    pub operation_code: String,
+    pub events: i64,
+    /// Distinct Stream sessions (one per connection and channel).
+    pub sessions: i64,
+    /// Active subscription time, microseconds.
+    pub active_us: i64,
+    /// MM amounts as decimal strings.
+    pub rated_mm: String,
+    pub charged_mm: String,
+    pub debt_mm: String,
+    pub price_version: Option<i64>,
+    pub last_event_us: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UsageTotals {
+    pub charged_mm: String,
+    pub debt_mm: String,
+}
+
+/// One month of usage: rows per service and operation plus totals.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Usage {
+    /// `YYYY-MM`, UTC.
+    pub month: String,
+    pub from_us: i64,
+    pub to_us: i64,
+    pub usage: Vec<UsageRow>,
+    pub totals: UsageTotals,
 }
 
 pub struct Account {
@@ -66,6 +103,17 @@ impl Account {
         Ok(self.get("/api/v1/me/balance").await?.json().await?)
     }
 
+    /// Stream usage for a UTC month `YYYY-MM` (`None` = the current month):
+    /// events, sessions, active time, rated and charged MM per operation.
+    pub async fn usage(&self, month: Option<&str>) -> anyhow::Result<Usage> {
+        let mut path = String::from("/api/v1/me/usage?service=stream");
+        if let Some(m) = month {
+            path.push_str("&month=");
+            path.push_str(m);
+        }
+        Ok(self.get(&path).await?.json().await?)
+    }
+
     /// Stream charges among the last ledger entries (`GET /api/v1/me/ledger`).
     pub async fn stream_charges(&self) -> anyhow::Result<Vec<LedgerEntry>> {
         let l: Ledger = self.get("/api/v1/me/ledger").await?.json().await?;
@@ -73,5 +121,23 @@ impl Account {
             .into_iter()
             .filter(|e| e.service.as_deref() == Some("stream"))
             .collect())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn usage_parses_auth_service_reply() {
+        let body = r#"{"month":"2026-12","from_us":1796083200000000,"to_us":1798761600000000,
+            "totals":{"charged_mm":"0.5","debt_mm":"0"},
+            "usage":[{"service":"stream","operation_code":"stream.market.book","events":3,
+            "sessions":1,"active_us":180000000,"rated_mm":"0.5","charged_mm":"0.5",
+            "debt_mm":"0","price_version":1,"last_event_us":1796090000000000}]}"#;
+        let u: Usage = serde_json::from_str(body).unwrap();
+        assert_eq!(u.usage[0].operation_code, "stream.market.book");
+        assert_eq!(u.usage[0].active_us, 180_000_000);
+        assert_eq!(u.totals.charged_mm, "0.5");
     }
 }
