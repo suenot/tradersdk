@@ -16,6 +16,16 @@ use tradersdk_core::models::{
 };
 use tradersdk_core::MarketDataStream;
 
+/// Inbox prefix of an API key: `_INBOX.` plus the first 16 hex characters of
+/// sha256(key). A plain NATS client must set the same prefix
+/// (`custom_inbox_prefix`, `inbox_prefix` in nats.go/nats.py) to receive snapshot replies.
+pub fn inbox_prefix(token: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let digest = Sha256::digest(token.as_bytes());
+    let hex: String = digest.iter().take(8).map(|b| format!("{b:02x}")).collect();
+    format!("_INBOX.{hex}")
+}
+
 /// Connection to one Stream region.
 ///
 /// ```no_run
@@ -41,8 +51,12 @@ pub struct Stream {
 impl Stream {
     /// Connect with an auth.marketmaker.cc API key or session token. The broker checks it
     /// and allows exactly the channels of the account's grant.
+    ///
+    /// Replies to snapshot requests arrive under the key's own inbox prefix
+    /// ([`inbox_prefix`]); the broker lets a connection subscribe only there.
     pub async fn connect(url: &str, token: &str) -> anyhow::Result<Self> {
         let client = async_nats::ConnectOptions::with_token(token.to_string())
+            .custom_inbox_prefix(inbox_prefix(token))
             .name(concat!("tradersdk-stream/", env!("CARGO_PKG_VERSION")))
             .connect(url)
             .await?;
@@ -287,5 +301,17 @@ impl Task {
             tokio::time::sleep(wait).await;
             wait = (wait * 2).min(Duration::from_secs(30));
         }
+    }
+}
+
+#[cfg(test)]
+mod inbox_tests {
+    #[test]
+    fn inbox_prefix_is_sha256_of_the_key() {
+        // The broker (stream-gate) grants _INBOX.<first 16 hex of sha256(key)>.>
+        let p = super::inbox_prefix("mk_live_abc");
+        assert_eq!(p, "_INBOX.d62daefb50662cf2");
+        assert_eq!(p, super::inbox_prefix("mk_live_abc"));
+        assert_ne!(p, super::inbox_prefix("mk_live_abd"));
     }
 }

@@ -25,7 +25,7 @@ pub mod sequencer;
 #[cfg(feature = "nats")]
 mod client;
 #[cfg(feature = "nats")]
-pub use client::{Stream, StreamMarket};
+pub use client::{inbox_prefix, Stream, StreamMarket};
 
 #[cfg(feature = "account")]
 pub mod account;

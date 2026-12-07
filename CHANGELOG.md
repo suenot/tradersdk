@@ -4,6 +4,10 @@ All notable changes to TraderSDK. Format: [Keep a Changelog](https://keepachange
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-08
+### Changed
+- `Stream::connect` uses the key's own inbox prefix (`tradersdk_stream::inbox_prefix`: `_INBOX.` plus 16 hex characters of sha256 of the key). The Stream broker lets a connection subscribe only to its key's inbox, so one customer cannot read another's snapshot replies. Plain NATS clients set the same prefix.
+
 ## [0.4.0] - 2026-12-08
 ### Added
 - `account::Account::usage(month)`: a bot reads its Stream usage for a UTC month from the marketmaker.cc account: events, sessions, active subscription time in microseconds and the MM charged per operation (trade, ticker, book).
