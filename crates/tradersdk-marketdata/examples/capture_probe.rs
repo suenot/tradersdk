@@ -16,7 +16,7 @@
 use std::collections::HashMap;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tradersdk_marketdata::{
-    builtin_captures, builtin_specs, default_client, fetch_book, fetch_trades, fetch_market,
+    builtin_captures, builtin_specs, default_client, fetch_book, fetch_market, fetch_trades,
     load_captures_dir, load_specs_dir, CaptureMarket, Error, ExchangeSpec, Ticker,
 };
 
@@ -135,7 +135,9 @@ async fn main() {
     for j in jobs {
         let force = forced
             .iter()
-            .find(|(e, m, _)| *e == j.exchange && m.as_deref().is_none_or(|m| m == j.market.market.as_str()))
+            .find(|(e, m, _)| {
+                *e == j.exchange && m.as_deref().is_none_or(|m| m == j.market.market.as_str())
+            })
             .map(|f| f.2.clone());
         let top = match &j.ticker_key {
             None => Err("no matching ticker spec entry".to_string()),

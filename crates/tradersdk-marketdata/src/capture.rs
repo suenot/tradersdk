@@ -538,9 +538,16 @@ fn parse_iso_us(s: &str, naive_offset_s: i64) -> Option<i64> {
     }
     let num = |a: usize, n: usize| -> Option<i64> {
         let t = s.get(a..a + n)?;
-        t.bytes().all(|c| c.is_ascii_digit()).then(|| t.parse().ok())?
+        t.bytes()
+            .all(|c| c.is_ascii_digit())
+            .then(|| t.parse().ok())?
     };
-    if b[4] != b'-' || b[7] != b'-' || !matches!(b[10], b'T' | b't' | b' ') || b[13] != b':' || b[16] != b':' {
+    if b[4] != b'-'
+        || b[7] != b'-'
+        || !matches!(b[10], b'T' | b't' | b' ')
+        || b[13] != b':'
+        || b[16] != b':'
+    {
         return None;
     }
     let (y, mo, d) = (num(0, 4)?, num(5, 2)?, num(8, 2)?);
@@ -723,7 +730,11 @@ pub fn parse_trades(spec: &TradesSpec, body: &[u8]) -> Result<(Vec<Trade>, usize
     let mut out = Vec::with_capacity(rows.len());
     let mut skipped = 0usize;
     for (key, row) in &rows {
-        let shaped = if want_object { row.is_object() } else { row.is_array() };
+        let shaped = if want_object {
+            row.is_object()
+        } else {
+            row.is_array()
+        };
         match shaped.then(|| trade_of(spec, *key, row)).flatten() {
             Some(t) => out.push(t),
             None => skipped += 1,
@@ -793,9 +804,8 @@ pub fn parse_book(spec: &BookSpec, body: &[u8], now_us: i64) -> Result<Book> {
             snippet(body)
         ))
     })?;
-    let side_err = |side: &str, why: &str| {
-        Error::Shape(format!("book {side} {why}; body: {}", snippet(body)))
-    };
+    let side_err =
+        |side: &str, why: &str| Error::Shape(format!("book {side} {why}; body: {}", snippet(body)));
     let dflt = |o: &Option<String>, d: &'static str| o.clone().unwrap_or_else(|| d.to_owned());
     let (pk, sk) = (dflt(&spec.price, "0"), dflt(&spec.size, "1"));
     let bid_pk = spec.bid_price.clone().unwrap_or_else(|| pk.clone());
@@ -806,7 +816,9 @@ pub fn parse_book(spec: &BookSpec, body: &[u8], now_us: i64) -> Result<Book> {
     let (mut bids, mut asks);
     if let Some(split) = spec.split_by.as_deref() {
         let arr = cpath(root, &spec.bids).ok_or_else(|| side_err("levels", "not found"))?;
-        let items = arr.as_array().ok_or_else(|| side_err("levels", "is not an array"))?;
+        let items = arr
+            .as_array()
+            .ok_or_else(|| side_err("levels", "is not an array"))?;
         bids = Vec::new();
         asks = Vec::new();
         for l in items {
@@ -835,8 +847,10 @@ pub fn parse_book(spec: &BookSpec, body: &[u8], now_us: i64) -> Result<Book> {
         let asks_path = spec.asks.as_deref().unwrap_or("");
         let b = cpath(root, &spec.bids).ok_or_else(|| side_err("bids", "not found"))?;
         let a = cpath(root, asks_path).ok_or_else(|| side_err("asks", "not found"))?;
-        bids = read_levels(b, spec.level_shape, &bid_pk, &bid_sk).map_err(|w| side_err("bids", w))?;
-        asks = read_levels(a, spec.level_shape, &ask_pk, &ask_sk).map_err(|w| side_err("asks", w))?;
+        bids =
+            read_levels(b, spec.level_shape, &bid_pk, &bid_sk).map_err(|w| side_err("bids", w))?;
+        asks =
+            read_levels(a, spec.level_shape, &ask_pk, &ask_sk).map_err(|w| side_err("asks", w))?;
     }
     bids.retain(|l| l.1 > 0.0);
     asks.retain(|l| l.1 > 0.0);
@@ -924,8 +938,15 @@ pub async fn fetch_trades(
         .as_ref()
         .ok_or_else(|| Error::Spec("capture market has no trades spec".into()))?;
     let sym = market.transform_symbol(symbol);
-    let (bytes, ts_us, latency_us) =
-        call(client, &spec.url, &spec.method, &spec.body, &spec.headers, &sym).await?;
+    let (bytes, ts_us, latency_us) = call(
+        client,
+        &spec.url,
+        &spec.method,
+        &spec.body,
+        &spec.headers,
+        &sym,
+    )
+    .await?;
     let (trades, skipped_rows) = parse_trades(spec, &bytes)?;
     Ok(TradesFetched {
         trades,
@@ -947,8 +968,15 @@ pub async fn fetch_book(
         .as_ref()
         .ok_or_else(|| Error::Spec("capture market has no book spec".into()))?;
     let sym = market.transform_symbol(symbol);
-    let (bytes, ts_us, latency_us) =
-        call(client, &spec.url, &spec.method, &spec.body, &spec.headers, &sym).await?;
+    let (bytes, ts_us, latency_us) = call(
+        client,
+        &spec.url,
+        &spec.method,
+        &spec.body,
+        &spec.headers,
+        &sym,
+    )
+    .await?;
     let book = parse_book(spec, &bytes, ts_us)?;
     Ok(BookFetched { book, latency_us })
 }
@@ -1052,12 +1080,14 @@ mod tests {
 
     #[test]
     fn trades_size_units_are_normalised_or_flagged() {
-        let quote = tspec(
-            r#"{"url":"u/{symbol}","ts":"t","price":"p","size":"q","size_unit":"quote"}"#,
-        );
+        let quote =
+            tspec(r#"{"url":"u/{symbol}","ts":"t","price":"p","size":"q","size_unit":"quote"}"#);
         let body = br#"[{"t":1700000000000,"p":"50000","q":"1000"}]"#;
         let (t, _) = parse_trades(&quote, body).unwrap();
-        assert!((t[0].size - 0.02).abs() < 1e-12, "quote 1000 at 50000 is 0.02 base");
+        assert!(
+            (t[0].size - 0.02).abs() < 1e-12,
+            "quote 1000 at 50000 is 0.02 base"
+        );
         assert_eq!(quote.effective_size_unit(), SizeUnit::Base);
 
         let sized = tspec(
@@ -1085,7 +1115,10 @@ mod tests {
             "a1":{"p":"1","q":"1","t":1700000001,"s":"buy"},"junk":5}}"#;
         let (t, skipped) = parse_trades(&s, body).unwrap();
         assert_eq!(skipped, 1, "the non-object entry is counted");
-        assert_eq!(t.iter().map(|x| x.id.as_str()).collect::<Vec<_>>(), ["a1", "b7"]);
+        assert_eq!(
+            t.iter().map(|x| x.id.as_str()).collect::<Vec<_>>(),
+            ["a1", "b7"]
+        );
         assert_eq!(t[1].side, Side::Sell);
     }
 
@@ -1100,7 +1133,13 @@ mod tests {
         let sides: Vec<_> = t.iter().map(|x| x.side).collect();
         assert_eq!(
             sides,
-            [Side::Buy, Side::Sell, Side::Buy, Side::Unknown, Side::Unknown]
+            [
+                Side::Buy,
+                Side::Sell,
+                Side::Buy,
+                Side::Unknown,
+                Side::Unknown
+            ]
         );
     }
 
@@ -1108,7 +1147,8 @@ mod tests {
     fn trades_bad_rows_empty_answers_and_errors() {
         let s = tspec(r#"{"url":"u/{symbol}","root":"d","ts":"t","price":"p","size":"q"}"#);
         // one unreadable row is skipped and counted
-        let body = br#"{"d":[{"t":1700000000000,"p":"1","q":"1"},{"t":1700000000001,"p":"x","q":"1"},
+        let body =
+            br#"{"d":[{"t":1700000000000,"p":"1","q":"1"},{"t":1700000000001,"p":"x","q":"1"},
             {"t":1700000000002,"q":"1"},{"t":1700000000003,"p":"0","q":"1"}]}"#;
         let (t, skipped) = parse_trades(&s, body).unwrap();
         assert_eq!((t.len(), skipped), (1, 3));
@@ -1123,15 +1163,30 @@ mod tests {
 
     #[test]
     fn timestamps_convert_exactly_to_microseconds() {
-        assert_eq!(parse_ts(&json!(1_700_000_000), TsUnit::S, 0), Some(1_700_000_000_000_000));
-        assert_eq!(parse_ts(&json!(1_700_000_000_123i64), TsUnit::Ms, 0), Some(1_700_000_000_123_000));
-        assert_eq!(parse_ts(&json!(1_700_000_000_123_456i64), TsUnit::Us, 0), Some(1_700_000_000_123_456));
+        assert_eq!(
+            parse_ts(&json!(1_700_000_000), TsUnit::S, 0),
+            Some(1_700_000_000_000_000)
+        );
+        assert_eq!(
+            parse_ts(&json!(1_700_000_000_123i64), TsUnit::Ms, 0),
+            Some(1_700_000_000_123_000)
+        );
+        assert_eq!(
+            parse_ts(&json!(1_700_000_000_123_456i64), TsUnit::Us, 0),
+            Some(1_700_000_000_123_456)
+        );
         assert_eq!(
             parse_ts(&json!(1_700_000_000_123_456_789i64), TsUnit::Ns, 0),
             Some(1_700_000_000_123_456)
         );
-        assert_eq!(parse_ts(&json!("1700000000123"), TsUnit::Ms, 0), Some(1_700_000_000_123_000));
-        assert_eq!(parse_ts(&json!(1_700_000_000.5), TsUnit::S, 0), Some(1_700_000_000_500_000));
+        assert_eq!(
+            parse_ts(&json!("1700000000123"), TsUnit::Ms, 0),
+            Some(1_700_000_000_123_000)
+        );
+        assert_eq!(
+            parse_ts(&json!(1_700_000_000.5), TsUnit::S, 0),
+            Some(1_700_000_000_500_000)
+        );
         assert_eq!(parse_ts(&json!(null), TsUnit::Ms, 0), None);
         assert_eq!(parse_ts(&json!("soon"), TsUnit::Ms, 0), None);
     }
@@ -1139,15 +1194,24 @@ mod tests {
     #[test]
     fn iso_timestamps_with_fractions_offsets_and_zone_less_forms() {
         assert_eq!(parse_iso_us("2026-01-02T03:04:05Z", 0), Some(T2026));
-        assert_eq!(parse_iso_us("2026-01-02T03:04:05.5Z", 0), Some(T2026 + 500_000));
+        assert_eq!(
+            parse_iso_us("2026-01-02T03:04:05.5Z", 0),
+            Some(T2026 + 500_000)
+        );
         // more than 6 fraction digits are cut, not rounded
-        assert_eq!(parse_iso_us("2026-01-02T03:04:05.123456789Z", 0), Some(T2026 + 123_456));
+        assert_eq!(
+            parse_iso_us("2026-01-02T03:04:05.123456789Z", 0),
+            Some(T2026 + 123_456)
+        );
         assert_eq!(parse_iso_us("2026-01-02T12:04:05+09:00", 0), Some(T2026));
         assert_eq!(parse_iso_us("2026-01-02T12:04:05+0900", 0), Some(T2026));
         assert_eq!(parse_iso_us("2026-01-01T22:04:05-05:00", 0), Some(T2026));
         // zone-less text uses the spec offset (UTC+8 here), a space may replace the T
         assert_eq!(parse_iso_us("2026-01-02 11:04:05", 8 * 3600), Some(T2026));
-        assert_eq!(parse_iso_us("2026-01-02T03:04:05.1234567", 0), Some(T2026 + 123_456));
+        assert_eq!(
+            parse_iso_us("2026-01-02T03:04:05.1234567", 0),
+            Some(T2026 + 123_456)
+        );
         assert_eq!(parse_iso_us("2026-13-02T03:04:05Z", 0), None);
         assert_eq!(parse_iso_us("2026-01-02", 0), None);
         assert_eq!(parse_iso_us("garbage in the field!", 0), None);
@@ -1188,7 +1252,8 @@ mod tests {
         assert_eq!((b.bids[0], b.asks[0]), ((10.0, 1.0), (11.0, 2.0)));
 
         // Poloniex style: [price, size, price, size, ...]
-        let flat = bspec(r#"{"url":"u/{symbol}","bids":"bids","asks":"asks","level_shape":"flat"}"#);
+        let flat =
+            bspec(r#"{"url":"u/{symbol}","bids":"bids","asks":"asks","level_shape":"flat"}"#);
         let body = br#"{"bids":["9.5","1","9","2"],"asks":["10","3","10.5","4"]}"#;
         let b = parse_book(&flat, body, NOW).unwrap();
         assert_eq!(b.bids, vec![(9.5, 1.0), (9.0, 2.0)]);
@@ -1210,7 +1275,8 @@ mod tests {
             r#"{"url":"u/{symbol}","bids":"","split_by":"isBid","bid_tag":"true","ask_tag":"false",
             "level_shape":"objects","price":"price","size":"amount"}"#,
         );
-        let body = br#"[{"isBid":true,"price":100,"amount":2},{"isBid":false,"price":101,"amount":3},
+        let body =
+            br#"[{"isBid":true,"price":100,"amount":2},{"isBid":false,"price":101,"amount":3},
             {"isBid":true,"price":99.5,"amount":1}]"#;
         let b = parse_book(&field, body, NOW).unwrap();
         assert_eq!(b.bids, vec![(100.0, 2.0), (99.5, 1.0)]);
@@ -1261,12 +1327,18 @@ mod tests {
 
     #[test]
     fn symbol_transforms_run_in_order() {
-        let m = market(r#"{"market":"spot","symbol_transform":"lower,strip_separators","book":{"url":"u/{symbol}","bids":"b","asks":"a"}}"#);
+        let m = market(
+            r#"{"market":"spot","symbol_transform":"lower,strip_separators","book":{"url":"u/{symbol}","bids":"b","asks":"a"}}"#,
+        );
         assert_eq!(m.transform_symbol("BTC-USDT"), "btcusdt");
-        let m = market(r#"{"market":"spot","symbol_transform":"reverse_pair,lower","book":{"url":"u/{symbol}","bids":"b","asks":"a"}}"#);
+        let m = market(
+            r#"{"market":"spot","symbol_transform":"reverse_pair,lower","book":{"url":"u/{symbol}","bids":"b","asks":"a"}}"#,
+        );
         assert_eq!(m.transform_symbol("THB_USDT"), "usdt_thb");
         assert_eq!(m.transform_symbol("NOPAIR"), "nopair");
-        let m = market(r#"{"market":"spot","symbol_transform":"slash_to_underscore,upper","book":{"url":"u/{symbol}","bids":"b","asks":"a"}}"#);
+        let m = market(
+            r#"{"market":"spot","symbol_transform":"slash_to_underscore,upper","book":{"url":"u/{symbol}","bids":"b","asks":"a"}}"#,
+        );
         assert_eq!(m.transform_symbol("btc/usdt"), "BTC_USDT");
         let m = market(r#"{"market":"spot","book":{"url":"u/{symbol}","bids":"b","asks":"a"}}"#);
         assert_eq!(m.transform_symbol("Keep/This"), "Keep/This");
@@ -1288,20 +1360,44 @@ mod tests {
         )));
         assert!(bad(r#"{"exchange":"","markets":[]}"#));
         assert!(bad(r#"{"exchange":"x","markets":[]}"#));
-        assert!(bad(r#"{"exchange":"x","markets":[{"market":"spot"}]}"#), "neither trades nor book");
-        assert!(bad(r#"{"exchange":"x","markets":[{"market":"spot","trades":{"url":"u","ts":"t","price":"p","size":"q"}}]}"#), "no symbol placeholder");
+        assert!(
+            bad(r#"{"exchange":"x","markets":[{"market":"spot"}]}"#),
+            "neither trades nor book"
+        );
+        assert!(
+            bad(
+                r#"{"exchange":"x","markets":[{"market":"spot","trades":{"url":"u","ts":"t","price":"p","size":"q"}}]}"#
+            ),
+            "no symbol placeholder"
+        );
         assert!(bad(&format!(
             r#"{{"exchange":"x","markets":[{{"market":"spot","symbol_transform":"lower,shout",{ok_trades}}}]}}"#
         )));
-        assert!(bad(r#"{"exchange":"x","extra":1,"markets":[{"market":"spot","trades":{"url":"u/{symbol}","ts":"t","price":"p","size":"q"}}]}"#));
-        assert!(bad(r#"{"exchange":"x","markets":[{"market":"spot","trades":{"url":"u/{symbol}","ts":"t","price":"p","size":"q","buyer_maker_bool":true}}]}"#));
-        assert!(bad(r#"{"exchange":"x","markets":[{"market":"spot","trades":{"url":"u/{symbol}","ts":"t","price":"p","size":"q","size_unit":"contracts","contract_size":0}}]}"#));
-        assert!(bad(r#"{"exchange":"x","markets":[{"market":"spot","trades":{"url":"u/{symbol}","method":"PUT","ts":"t","price":"p","size":"q"}}]}"#));
+        assert!(bad(
+            r#"{"exchange":"x","extra":1,"markets":[{"market":"spot","trades":{"url":"u/{symbol}","ts":"t","price":"p","size":"q"}}]}"#
+        ));
+        assert!(bad(
+            r#"{"exchange":"x","markets":[{"market":"spot","trades":{"url":"u/{symbol}","ts":"t","price":"p","size":"q","buyer_maker_bool":true}}]}"#
+        ));
+        assert!(bad(
+            r#"{"exchange":"x","markets":[{"market":"spot","trades":{"url":"u/{symbol}","ts":"t","price":"p","size":"q","size_unit":"contracts","contract_size":0}}]}"#
+        ));
+        assert!(bad(
+            r#"{"exchange":"x","markets":[{"market":"spot","trades":{"url":"u/{symbol}","method":"PUT","ts":"t","price":"p","size":"q"}}]}"#
+        ));
         // book: asks needed unless split_by; both together is wrong; a field split needs both tags
-        assert!(bad(r#"{"exchange":"x","markets":[{"market":"spot","book":{"url":"u/{symbol}","bids":"b"}}]}"#));
-        assert!(bad(r#"{"exchange":"x","markets":[{"market":"spot","book":{"url":"u/{symbol}","bids":"b","asks":"a","split_by":"sign"}}]}"#));
-        assert!(bad(r#"{"exchange":"x","markets":[{"market":"spot","book":{"url":"u/{symbol}","bids":"b","split_by":"side","bid_tag":"B"}}]}"#));
-        assert!(!bad(r#"{"exchange":"x","markets":[{"market":"swap","book":{"url":"u","body":"{\"c\":\"{symbol}\"}","method":"POST","bids":"b","asks":"a"}}]}"#));
+        assert!(bad(
+            r#"{"exchange":"x","markets":[{"market":"spot","book":{"url":"u/{symbol}","bids":"b"}}]}"#
+        ));
+        assert!(bad(
+            r#"{"exchange":"x","markets":[{"market":"spot","book":{"url":"u/{symbol}","bids":"b","asks":"a","split_by":"sign"}}]}"#
+        ));
+        assert!(bad(
+            r#"{"exchange":"x","markets":[{"market":"spot","book":{"url":"u/{symbol}","bids":"b","split_by":"side","bid_tag":"B"}}]}"#
+        ));
+        assert!(!bad(
+            r#"{"exchange":"x","markets":[{"market":"swap","book":{"url":"u","body":"{\"c\":\"{symbol}\"}","method":"POST","bids":"b","asks":"a"}}]}"#
+        ));
     }
 
     #[test]
@@ -1315,7 +1411,10 @@ mod tests {
         assert_eq!(names.len(), n, "duplicate exchange in captures/");
         for (file, _) in BUILTIN_CAPTURE_FILES {
             let stem = file.trim_end_matches(".json");
-            assert!(names.contains(&stem), "{file}: the exchange field must equal the file name");
+            assert!(
+                names.contains(&stem),
+                "{file}: the exchange field must equal the file name"
+            );
         }
     }
 
@@ -1329,7 +1428,12 @@ mod tests {
                 .unwrap_or_else(|| panic!("{}: no ticker spec of that exchange", c.exchange));
             for m in &c.markets {
                 let n = ex.markets.iter().filter(|t| m.matches_ticker(t)).count();
-                assert!(n >= 1, "{} {}: no ticker spec entry matches", c.exchange, m.market);
+                assert!(
+                    n >= 1,
+                    "{} {}: no ticker spec entry matches",
+                    c.exchange,
+                    m.market
+                );
             }
         }
     }
@@ -1341,8 +1445,17 @@ mod tests {
         let caps = builtin_captures();
         let cap = caps.iter().find(|c| c.exchange == "binance").unwrap();
         for m in &cap.markets {
-            let hits: Vec<_> = binance.markets.iter().filter(|t| m.matches_ticker(t)).collect();
-            assert_eq!(hits.len(), 1, "binance {}: one ticker entry per capture market", m.market);
+            let hits: Vec<_> = binance
+                .markets
+                .iter()
+                .filter(|t| m.matches_ticker(t))
+                .collect();
+            assert_eq!(
+                hits.len(),
+                1,
+                "binance {}: one ticker entry per capture market",
+                m.market
+            );
         }
     }
 
