@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 
 /// How the size and the profit of an instrument are counted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum InstrumentKind {
     /// Coins change hands.
@@ -42,6 +43,7 @@ pub enum PriceRule {
 
 /// The tick of prices from `from` up to the next band.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 pub struct PriceBand {
     /// Lowest price of the band.
     pub from: Decimal,

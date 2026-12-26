@@ -1,0 +1,325 @@
+//! The streams of an exchange, one event at a time.
+
+use rust_decimal::Decimal;
+use std::collections::HashMap;
+use std::sync::Arc;
+use tokio::sync::{mpsc, watch, Mutex};
+use tokio::task::JoinHandle;
+use tradersdk_core::exchange::{
+    AccountEvent, AccountStream, BookLevel, Capability, Exchange, ExchangeConfig,
+};
+use tradersdk_core::models::{MarketDataEvent, MarketDataSubscription, OrderbookLevel};
+use tradersdk_core::{ErrorKind, ExchangeError, ExchangeResult};
+
+use crate::params::{AccountEventsParams, MarketEventsParams};
+use crate::{invalid_request, json, parse, wire};
+
+/// A stream of the library.
+#[derive(Debug, Clone, Copy)]
+pub struct StreamInfo {
+    /// Its name.
+    pub name: &'static str,
+    /// What it sends.
+    pub doc: &'static str,
+    /// What the exchange must support for it. `None` when every one has it.
+    pub capability: Option<Capability>,
+}
+
+/// Every stream of [`Client::subscribe`](crate::Client::subscribe).
+pub const STREAMS: &[StreamInfo] = &[
+    StreamInfo {
+        name: "account_events",
+        doc: " Order changes and executions of the account as they happen.\n",
+        capability: Some(Capability::AccountEvents),
+    },
+    StreamInfo {
+        name: "market_events",
+        doc: " Trades and order book changes as they happen. The stream connects again by\n itself. When the reader is slower than the market, events wait and none is\n dropped.\n",
+        capability: None,
+    },
+];
+
+/// An open stream.
+#[derive(Debug)]
+pub struct Events {
+    source: Mutex<Option<Source>>,
+    closed: watch::Sender<bool>,
+}
+
+#[derive(Debug)]
+enum Source {
+    Account(AccountStream),
+    Market(Market),
+}
+
+#[derive(Debug)]
+struct Market {
+    events: mpsc::Receiver<MarketDataEvent>,
+    task: JoinHandle<()>,
+    /// Unified symbols by the symbols of the exchange.
+    symbols: HashMap<String, String>,
+}
+
+impl Drop for Market {
+    fn drop(&mut self) {
+        self.task.abort();
+    }
+}
+
+impl Events {
+    fn new(source: Source) -> Self {
+        Self {
+            source: Mutex::new(Some(source)),
+            closed: watch::Sender::new(false),
+        }
+    }
+
+    /// The next event as JSON: [`wire::AccountEvent`] or [`wire::MarketEvent`].
+    /// `None` when the stream has ended or was closed.
+    ///
+    /// Dropping the future loses no event. Of two readers each event goes to one.
+    pub async fn next(&self) -> Option<String> {
+        let mut closed = self.closed.subscribe();
+        let read = async {
+            let mut source = self.source.lock().await;
+            let event = match source.as_mut()? {
+                Source::Account(stream) => stream.recv().await.map(|event| json(&account(event))),
+                Source::Market(market) => {
+                    let event = market.events.recv().await;
+                    event.map(|event| json(&market_event(event, &market.symbols)))
+                }
+            };
+            if event.is_none() {
+                *source = None;
+            }
+            event
+        };
+        let event = tokio::select! {
+            biased;
+            _ = closed.wait_for(|closed| *closed) => None,
+            event = read => event,
+        };
+        if event.is_none() {
+            self.release();
+        }
+        event
+    }
+
+    /// Close the stream. A reader that waits in [`Events::next`] gets `None`.
+    pub fn close(&self) {
+        self.closed.send_replace(true);
+        self.release();
+    }
+
+    /// Drop the connection, unless a reader holds it: that one does it then.
+    fn release(&self) {
+        if let Ok(mut source) = self.source.try_lock() {
+            *source = None;
+        }
+    }
+}
+
+/// Open a stream of [`STREAMS`].
+pub(crate) async fn open(
+    exchange: Arc<dyn Exchange>,
+    config: ExchangeConfig,
+    stream: &'static str,
+    params: String,
+) -> ExchangeResult<Events> {
+    let name = exchange.name();
+    match stream {
+        "account_events" => {
+            let params: AccountEventsParams = parse(name, stream, &params)?;
+            let buffer = buffer(name, params.buffer)?;
+            let events = exchange.account_events(buffer).await?;
+            Ok(Events::new(Source::Account(events)))
+        }
+        "market_events" => {
+            let params: MarketEventsParams = parse(name, stream, &params)?;
+            let market = open_market(exchange, config, params).await?;
+            Ok(Events::new(Source::Market(market)))
+        }
+        _ => Err(invalid_request(
+            name,
+            format!("there is no stream {stream}"),
+        )),
+    }
+}
+
+/// Most events that can wait for a reader.
+const MOST: u32 = 1 << 20;
+
+fn buffer(exchange: &'static str, buffer: u32) -> ExchangeResult<usize> {
+    match buffer {
+        1..=MOST => Ok(buffer as usize),
+        _ => Err(invalid_request(
+            exchange,
+            format!("buffer must be from 1 to {MOST}"),
+        )),
+    }
+}
+
+async fn open_market(
+    exchange: Arc<dyn Exchange>,
+    config: ExchangeConfig,
+    params: MarketEventsParams,
+) -> ExchangeResult<Market> {
+    let name = exchange.name();
+    let buffer = buffer(name, params.buffer)?;
+    if params.symbols.is_empty() {
+        return Err(invalid_request(name, "market_events: symbols is empty"));
+    }
+    if !params.trades && !params.book {
+        return Err(invalid_request(
+            name,
+            "market_events: ask for trades, for the book or for both",
+        ));
+    }
+    let mut symbols = HashMap::new();
+    let mut native = Vec::new();
+    for symbol in &params.symbols {
+        let instrument = exchange.instrument(symbol).await?;
+        let known = symbols.insert(instrument.native.clone(), instrument.symbol.clone());
+        if known.is_none() {
+            native.push(instrument.native.clone());
+        }
+    }
+    let stream = tradersdk_providers::create_market_stream(name, config)?;
+    let subscription = MarketDataSubscription {
+        symbols: native,
+        trades: params.trades,
+        book: params.book,
+        book_depth: params.book_depth,
+    };
+    let (events, task) = stream
+        .subscribe(subscription, buffer)
+        .await
+        .map_err(|error| {
+            error.downcast::<ExchangeError>().unwrap_or_else(|error| {
+                ExchangeError::new(ErrorKind::WebSocket, name, format!("{error:#}"))
+            })
+        })?;
+    Ok(Market {
+        events,
+        task,
+        symbols,
+    })
+}
+
+fn account(event: AccountEvent) -> wire::AccountEvent {
+    use wire::AccountEvent as Wire;
+    match event {
+        AccountEvent::Order(order) => Wire::Order { order },
+        AccountEvent::Fill(fill) => Wire::Fill { fill },
+        AccountEvent::Reconnected => Wire::Reconnected,
+        AccountEvent::Unreadable(error) => Wire::Unreadable {
+            error: (&error).into(),
+        },
+        AccountEvent::Closed(error) => Wire::Closed {
+            error: (&error).into(),
+        },
+        // The enum may grow. Say that something was not passed on.
+        other => Wire::Unreadable {
+            error: (&ExchangeError::new(
+                ErrorKind::InvalidResponse,
+                crate::LIBRARY,
+                format!("an event this version cannot pass on: {other:?}"),
+            ))
+                .into(),
+        },
+    }
+}
+
+/// The market streams read prices as floats. Their shortest text is what the
+/// exchange sent.
+fn decimal(number: f64) -> Option<Decimal> {
+    Decimal::from_str_exact(&number.to_string()).ok()
+}
+
+fn levels(levels: &[OrderbookLevel]) -> Option<Vec<BookLevel>> {
+    let level = |level: &OrderbookLevel| {
+        Some(BookLevel {
+            price: decimal(level.price)?,
+            quantity: decimal(level.quantity)?,
+        })
+    };
+    levels.iter().map(level).collect()
+}
+
+fn market_event(event: MarketDataEvent, symbols: &HashMap<String, String>) -> wire::MarketEvent {
+    use wire::MarketEvent as Wire;
+    let unified = |native: String| symbols.get(&native).cloned().unwrap_or(native);
+    match event {
+        MarketDataEvent::Trade(trade) => {
+            let symbol = unified(trade.symbol);
+            match (decimal(trade.price), decimal(trade.quantity)) {
+                (Some(price), Some(quantity)) => Wire::Trade {
+                    symbol,
+                    trade_id: trade.trade_id,
+                    price,
+                    quantity,
+                    taker_side: trade.taker_side,
+                    ts_us: trade.ts_exchange_ms.saturating_mul(1000),
+                    received_us: trade.ts_local_ns / 1000,
+                },
+                _ => Wire::Gap { symbol },
+            }
+        }
+        MarketDataEvent::Book(update) => {
+            let symbol = unified(update.symbol);
+            match (levels(&update.bids), levels(&update.asks)) {
+                (Some(bids), Some(asks)) => Wire::Book {
+                    symbol,
+                    kind: update.kind,
+                    bids,
+                    asks,
+                    first_sequence: update.first_seq,
+                    last_sequence: update.last_seq,
+                    previous_sequence: update.prev_seq,
+                    ts_us: update.ts_exchange_ms.saturating_mul(1000),
+                    received_us: update.ts_local_ns / 1000,
+                },
+                _ => Wire::Gap { symbol },
+            }
+        }
+        MarketDataEvent::Gap { symbol, .. } => Wire::Gap {
+            symbol: unified(symbol),
+        },
+        MarketDataEvent::Reconnected { ts_local_ns, .. } => Wire::Reconnected {
+            received_us: ts_local_ns / 1000,
+        },
+    }
+}
+
+/// Parameters and event of every stream, in the order of [`STREAMS`].
+#[cfg(feature = "contract")]
+pub(crate) fn schemas(
+    types: &mut schemars::gen::SchemaGenerator,
+) -> Vec<(schemars::schema::Schema, schemars::schema::Schema)> {
+    use schemars::JsonSchema;
+    vec![
+        (
+            AccountEventsParams::json_schema(types),
+            types.subschema_for::<wire::AccountEvent>(),
+        ),
+        (
+            MarketEventsParams::json_schema(types),
+            types.subschema_for::<wire::MarketEvent>(),
+        ),
+    ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_float_of_a_stream_keeps_its_digits() {
+        for text in ["47000.5", "0.00000001", "0.1", "123456.789", "0"] {
+            let number: f64 = text.parse().unwrap();
+            assert_eq!(decimal(number).unwrap().to_string(), text);
+        }
+        assert_eq!(decimal(f64::NAN), None);
+        assert_eq!(decimal(f64::INFINITY), None);
+    }
+}

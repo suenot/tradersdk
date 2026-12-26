@@ -33,4 +33,4 @@ tokio = { version = "1.35", features = ["io-util", "macros", "rt-multi-thread", 
 
 [features]
 default = []
-json-schema = ["schemars"]
+json-schema = ["schemars", "schemars/rust_decimal"]

@@ -10,6 +10,7 @@ pub type ExchangeResult<T> = Result<T, ExchangeError>;
 
 /// What went wrong, in terms a caller can act on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "snake_case")]
 #[non_exhaustive]
 pub enum ErrorKind {
@@ -23,7 +24,7 @@ pub enum ErrorKind {
     Authentication,
     /// The key is valid and lacks the permission, or the IP is not allowed.
     PermissionDenied,
-    /// Too many requests. [`ExchangeError::retry_after`] says how long to wait.
+    /// Too many requests. `retry_after` of the error says how long to wait.
     RateLimited,
     /// Not enough balance or margin.
     InsufficientFunds,
@@ -39,11 +40,14 @@ pub enum ErrorKind {
     PositionNotFound,
     /// The answer could not be read.
     InvalidResponse,
+    /// The call itself is wrong: a parameter is missing, misspelled or out of
+    /// range. Nothing was sent.
+    InvalidRequest,
     /// The adapter or the exchange cannot do this. Nothing was sent.
     Unsupported,
     /// A request that changes state was sent and its result is unknown.
     ///
-    /// The order may exist. Look it up by [`ExchangeError::client_order_id`]
+    /// The order may exist. Look it up by the `client_order_id` of the error
     /// before sending another one.
     OutcomeUnknown,
     /// The WebSocket connection failed or closed.
@@ -70,6 +74,7 @@ impl ErrorKind {
             Self::OrderRejected => "order rejected",
             Self::PositionNotFound => "position not found",
             Self::InvalidResponse => "unreadable answer",
+            Self::InvalidRequest => "invalid request",
             Self::Unsupported => "not supported",
             Self::OutcomeUnknown => "outcome unknown",
             Self::WebSocket => "websocket error",
