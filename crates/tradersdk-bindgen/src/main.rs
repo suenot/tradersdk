@@ -7,6 +7,7 @@
 mod model;
 mod python;
 mod text;
+mod typescript;
 
 use anyhow::{bail, Context, Result};
 use model::Api;
@@ -23,6 +24,7 @@ fn files() -> Result<Vec<File>> {
         serde_json::to_string_pretty(&contract)? + "\n",
     )];
     files.extend(python::files(&api));
+    files.extend(typescript::files(&api));
     Ok(files)
 }
 

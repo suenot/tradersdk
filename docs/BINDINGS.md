@@ -6,10 +6,10 @@ One Rust core does the work; every package is a thin layer over it.
 tradersdk-core, tradersdk-<exchange>     the exchanges
         |
 tradersdk-bindings                       every call and stream, JSON in and out
-        |            |
-tradersdk-python   tradersdk-ffi         native module, C library
-        |            |
-bindings/python    any other language    types, calls and errors of the language
+        |                  |                |
+tradersdk-python   tradersdk-node   tradersdk-ffi         native modules, C library
+        |                  |                |
+bindings/python    bindings/node    any other language    types, calls and errors
 ```
 
 ## What is written by hand and what is not
@@ -60,6 +60,7 @@ every language use it, so they all see the same answers. No real exchange is con
 | `tradersdk-bindings` | `cargo test -p tradersdk-bindings` |
 | `tradersdk-ffi` | `cargo test -p tradersdk-ffi` and `./scripts/test_c.sh` |
 | Python | `pip install ./bindings/python mypy` and `./scripts/test_python.sh` |
+| JavaScript, TypeScript | `bun install && bun run build:native --dev` in `bindings/node` and `./scripts/test_node.sh` |
 
 ## A new language
 

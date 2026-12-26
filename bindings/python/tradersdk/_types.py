@@ -1101,7 +1101,7 @@ class EntryRequest:
     """A position to open from an amount of margin."""
 
     symbol: str
-    """Symbol."""
+    """Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual."""
 
     side: PositionSide
     """Long or short."""

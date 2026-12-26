@@ -5,6 +5,7 @@ All notable changes to TraderSDK. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 ### Added
 - A Python package for all 24 exchanges with every call of the `Exchange` trait, the account stream and the market stream. It works with asyncio, has complete types and exact amounts. (#246)
+- An npm package for Node.js and Bun with the same exchanges, calls and streams. Its types cover every field, and `import` and `require` both work. (#247)
 - A C library with one header, on which any other language can build. (#245)
 - `bindings/contract.json` describes every call, stream and type of the packages as JSON Schema. (#245)
 ### Changed

@@ -1,0 +1,28 @@
+[package]
+name = "tradersdk-node"
+version.workspace = true
+edition = "2021"
+authors = ["suenot"]
+description = "Native module of the npm package tradersdk"
+license = "MIT"
+repository = "https://github.com/suenot/tradersdk"
+homepage = "https://tradersdk.com"
+publish = false
+
+# The package is built from bindings/node.
+[lib]
+crate-type = ["cdylib"]
+# Without Node.js there is nothing to link a test with.
+test = false
+doctest = false
+
+[dependencies]
+# Version 9 of Node-API is in Node.js 20 and later and in Bun.
+napi = { version = "3.18", default-features = false, features = ["napi9", "dyn-symbols", "tokio_rt"] }
+napi-derive = "3.9"
+tokio = { version = "1.35", features = ["rt"] }
+tradersdk-bindings = { path = "../tradersdk-bindings" }
+tradersdk-core = { path = "../tradersdk-core" }
+
+[build-dependencies]
+napi-build = "2.8"
