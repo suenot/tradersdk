@@ -24,7 +24,7 @@ pub enum ErrorKind {
     Authentication,
     /// The key is valid and lacks the permission, or the IP is not allowed.
     PermissionDenied,
-    /// Too many requests. `retry_after` of the error says how long to wait.
+    /// Too many requests. The error says how long to wait, when it is known.
     RateLimited,
     /// Not enough balance or margin.
     InsufficientFunds,

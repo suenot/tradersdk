@@ -135,7 +135,7 @@ pub enum TimeInForce {
     FOK,
     /// Post Only (maker only).
     PostOnly,
-    /// Good Till Crossing (same as PostOnly on some exchanges).
+    /// Good Till Crossing (post-only on some exchanges).
     #[serde(rename = "gtx", alias = "g_t_x")]
     GTX,
 }

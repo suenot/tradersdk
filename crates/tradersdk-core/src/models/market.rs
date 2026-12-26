@@ -37,7 +37,7 @@ impl std::fmt::Display for MarketType {
 
 /// Candlestick interval.
 ///
-/// An exchange without candles of a length answers `Unsupported`.
+/// An exchange without candles of a length answers with the error `unsupported`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 pub enum Interval {

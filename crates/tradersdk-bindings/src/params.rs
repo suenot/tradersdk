@@ -44,11 +44,23 @@ pub struct ExchangeConfig {
 #[serde(deny_unknown_fields)]
 pub struct Credentials {
     /// API key.
+    #[cfg_attr(
+        feature = "contract",
+        schemars(schema_with = "crate::contract::secret")
+    )]
     pub key: String,
     /// Secret of the key.
+    #[cfg_attr(
+        feature = "contract",
+        schemars(schema_with = "crate::contract::secret")
+    )]
     pub secret: String,
     /// Passphrase, on exchanges that have one.
     #[serde(default)]
+    #[cfg_attr(
+        feature = "contract",
+        schemars(schema_with = "crate::contract::maybe_secret")
+    )]
     pub passphrase: Option<String>,
 }
 
@@ -62,6 +74,10 @@ pub struct Partner {
     /// Name of the broker.
     pub name: String,
     /// Key of the broker, which signs the id. It is not the key of an account.
+    #[cfg_attr(
+        feature = "contract",
+        schemars(schema_with = "crate::contract::secret")
+    )]
     pub key: String,
 }
 

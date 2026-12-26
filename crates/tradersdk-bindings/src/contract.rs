@@ -1,9 +1,10 @@
 //! The contract the packages are generated from: every call, every stream and
 //! every type, as JSON.
 //!
-//! Types are JSON Schema (draft 7). Three formats say more than JSON does:
-//! `decimal` is an exact number as text, `uint64` a whole number as text, and a
-//! name that ends in `_us` is a time in microseconds.
+//! Types are JSON Schema (draft 7), with a few conventions. The format `decimal`
+//! is an exact number as text and `uint64` a whole number as text. A name that
+//! ends in `_us` is a time in microseconds. `writeOnly` marks a secret, which is
+//! never printed. `propertyOrder` lists the fields in the order of the arguments.
 
 use schemars::gen::{SchemaGenerator, SchemaSettings};
 use schemars::schema::{InstanceType, Schema, SchemaObject};
@@ -26,10 +27,25 @@ pub(crate) fn sequence(_: &mut SchemaGenerator) -> Schema {
     .into()
 }
 
+/// Text that a package never prints.
+pub(crate) fn secret(types: &mut SchemaGenerator) -> Schema {
+    hidden(types.subschema_for::<String>())
+}
+
+/// As [`secret`], where it may be absent.
+pub(crate) fn maybe_secret(types: &mut SchemaGenerator) -> Schema {
+    hidden(types.subschema_for::<Option<String>>())
+}
+
+fn hidden(schema: Schema) -> Schema {
+    let mut schema = schema.into_object();
+    schema.metadata().write_only = true;
+    schema.into()
+}
+
 /// The contract of this version.
 pub fn contract() -> Value {
-    let settings = SchemaSettings::draft07().with_visitor(PropertyOrder);
-    let mut types = SchemaGenerator::new(settings);
+    let mut types = SchemaGenerator::new(SchemaSettings::draft07());
     let config = types.subschema_for::<params::ExchangeConfig>();
     let info = types.subschema_for::<wire::ExchangeInfo>();
     let error = types.subschema_for::<wire::ErrorInfo>();
@@ -60,6 +76,10 @@ pub fn contract() -> Value {
             })
         })
         .collect();
+    let mut definitions = types.take_definitions();
+    for definition in definitions.values_mut() {
+        PropertyOrder.visit_schema(definition);
+    }
     let mut contract = json!({
         "contract": CONTRACT_VERSION,
         "version": crate::VERSION,
@@ -69,7 +89,7 @@ pub fn contract() -> Value {
         "error": error,
         "methods": methods,
         "streams": streams,
-        "definitions": types.take_definitions(),
+        "definitions": definitions,
     });
     tidy(&mut contract);
     let answers = reached(&contract, |place| place != "params" && place != "config");
