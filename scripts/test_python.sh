@@ -10,5 +10,5 @@ python="${PYTHON:-python3}"
 # Not from bindings/python: the source folder has no native module.
 cd "$root"
 scripts/mock_exchange.sh "$python" -m unittest discover -s bindings/python/tests
-API_KEY=test-key API_SECRET=test-secret \
+EXCHANGE=bybit API_KEY=test-key API_SECRET=test-secret \
     scripts/mock_exchange.sh "$python" bindings/python/examples/trade.py

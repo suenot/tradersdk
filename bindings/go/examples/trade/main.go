@@ -5,6 +5,7 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"log"
@@ -41,15 +42,18 @@ func trade(ctx context.Context, name tradersdk.ExchangeName, credentials *trader
 		return err
 	}
 	defer stream.Close()
+	// An id of your own finds the order even when its answer is lost.
+	id := rand.Text()
 	placed, err := exchange.PlaceOrder(ctx, tradersdk.OrderRequest{
-		Symbol:    symbol,
-		Side:      tradersdk.OrderSideBuy,
-		OrderType: tradersdk.OrderTypeMarket,
-		Quantity:  "0.001",
+		Symbol:        symbol,
+		Side:          tradersdk.OrderSideBuy,
+		OrderType:     tradersdk.OrderTypeMarket,
+		Quantity:      "0.001",
+		ClientOrderID: id,
 	})
 	var failure *tradersdk.Error
 	if errors.As(err, &failure) && failure.Kind == tradersdk.ErrorKindOutcomeUnknown {
-		fmt.Println("look the order up before a new one:", failure.ClientOrderID)
+		fmt.Println("look the order up before a new one:", id)
 	}
 	if err != nil {
 		return err

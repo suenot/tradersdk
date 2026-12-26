@@ -26,7 +26,7 @@ pub fn exchanges() -> Vec<&'static str> {
 /// One market of one exchange.
 #[napi]
 pub struct Client {
-    client: Arc<tradersdk_bindings::Client>,
+    client: tradersdk_bindings::Client,
     /// Where the connections live. They must also end there.
     runtime: Handle,
 }
@@ -38,7 +38,7 @@ impl Client {
         within_runtime_if_available(|| {
             let client = tradersdk_bindings::Client::open(&settings).map_err(failure)?;
             Ok(Self {
-                client: Arc::new(client),
+                client,
                 runtime: Handle::current(),
             })
         })
@@ -58,8 +58,9 @@ impl Client {
         method: String,
         params: String,
     ) -> Result<PromiseRaw<'env, String>> {
-        let client = self.client.clone();
-        env.spawn_future(async move { client.call(&method, &params).await.map_err(failure) })
+        let _runtime = self.runtime.enter();
+        let call = self.client.call(&method, &params);
+        env.spawn_future(async move { call.await.map_err(failure) })
     }
 
     /// Open a stream.
@@ -70,11 +71,9 @@ impl Client {
         stream: String,
         params: String,
     ) -> Result<PromiseRaw<'env, Events>> {
-        let client = self.client.clone();
-        env.spawn_future(async move {
-            let events = client.subscribe(&stream, &params).await;
-            Ok(Events(Arc::new(events.map_err(failure)?)))
-        })
+        let _runtime = self.runtime.enter();
+        let events = self.client.subscribe(&stream, &params);
+        env.spawn_future(async move { Ok(Events(Arc::new(events.await.map_err(failure)?))) })
     }
 
     #[napi]

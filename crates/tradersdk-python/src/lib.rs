@@ -23,7 +23,7 @@ fn failure(error: ExchangeError) -> PyErr {
 
 /// One market of one exchange.
 #[pyclass(frozen, module = "tradersdk._native")]
-struct Client(Arc<tradersdk_bindings::Client>);
+struct Client(tradersdk_bindings::Client);
 
 #[pymethods]
 impl Client {
@@ -31,7 +31,7 @@ impl Client {
     fn new(settings: &str) -> PyResult<Self> {
         let _runtime = runtime().enter();
         let client = tradersdk_bindings::Client::open(settings).map_err(failure)?;
-        Ok(Self(Arc::new(client)))
+        Ok(Self(client))
     }
 
     /// The ExchangeInfo as JSON.
@@ -44,12 +44,12 @@ impl Client {
     fn call<'py>(
         &self,
         py: Python<'py>,
-        method: String,
-        params: String,
+        method: &str,
+        params: &str,
     ) -> PyResult<Bound<'py, PyAny>> {
-        let client = self.0.clone();
-        future(py, async move {
-            client.call(&method, &params).await.map_err(failure)
+        future(py, || {
+            let call = self.0.call(method, params);
+            async move { call.await.map_err(failure) }
         })
     }
 
@@ -57,13 +57,12 @@ impl Client {
     fn subscribe<'py>(
         &self,
         py: Python<'py>,
-        stream: String,
-        params: String,
+        stream: &str,
+        params: &str,
     ) -> PyResult<Bound<'py, PyAny>> {
-        let client = self.0.clone();
-        future(py, async move {
-            let events = client.subscribe(&stream, &params).await;
-            Ok(Events(Arc::new(events.map_err(failure)?)))
+        future(py, || {
+            let events = self.0.subscribe(stream, params);
+            async move { Ok(Events(Arc::new(events.await.map_err(failure)?))) }
         })
     }
 
@@ -94,7 +93,7 @@ impl Events {
     /// Wait for the next event. False at the end.
     fn ready<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let events = self.0.clone();
-        future(py, async move { Ok(events.ready().await) })
+        future(py, || async move { Ok(events.ready().await) })
     }
 
     fn close(&self) {

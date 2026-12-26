@@ -7,6 +7,22 @@ use std::fmt;
 /// Digits that a 64-bit float holds without an error of its own.
 const FLOAT_DIGITS: usize = 15;
 
+/// Read a number such as 1.5e-7. Unlike `Decimal::from_scientific` it refuses a
+/// number with too many digits instead of rounding it.
+fn scientific(digits: &str, exponent: &str) -> Option<Decimal> {
+    let mut number = Decimal::from_str_exact(digits).ok()?.normalize();
+    let exponent: i32 = exponent.parse().ok()?;
+    if number.is_zero() {
+        return Some(Decimal::ZERO);
+    }
+    let scale = i64::from(number.scale()) - i64::from(exponent);
+    number.set_scale(scale.max(0).try_into().ok()?).ok()?;
+    for _ in scale..0 {
+        number = number.checked_mul(Decimal::TEN)?;
+    }
+    Some(number)
+}
+
 struct Number;
 
 impl Visitor<'_> for Number {
@@ -17,11 +33,11 @@ impl Visitor<'_> for Number {
     }
 
     fn visit_str<E: de::Error>(self, text: &str) -> Result<Decimal, E> {
-        let read = match text.contains(['e', 'E']) {
-            true => Decimal::from_scientific(text),
-            false => Decimal::from_str_exact(text),
+        let read = match text.split_once(['e', 'E']) {
+            Some((digits, exponent)) => scientific(digits, exponent),
+            None => Decimal::from_str_exact(text).ok(),
         };
-        read.map_err(|_| E::custom(format!("`{text}` is not a decimal number")))
+        read.ok_or_else(|| E::custom(format!("`{text}` is not a decimal number")))
     }
 
     fn visit_u64<E: de::Error>(self, number: u64) -> Result<Decimal, E> {
@@ -98,6 +114,9 @@ mod tests {
         );
         // Python writes small decimals this way.
         assert_eq!(size(r#""1E-7""#).unwrap(), "0.0000001");
+        assert_eq!(size(r#""1.50e+3""#).unwrap(), "1500");
+        assert_eq!(size(r#""-12.5E1""#).unwrap(), "-125");
+        assert_eq!(size(r#""0e99""#).unwrap(), "0");
     }
 
     #[test]
@@ -117,8 +136,22 @@ mod tests {
             assert!(size(wrong).is_err(), "{wrong}");
         }
         // More digits than a decimal has: refused, not rounded.
-        let long = format!(r#""0.{}""#, "1".repeat(40));
-        assert!(size(&long).is_err());
+        for exponent in ["", "e1", "e-1"] {
+            let long = format!(r#""0.{}{exponent}""#, "1".repeat(40));
+            assert!(size(&long).is_err());
+        }
+        for wrong in [
+            "0.10000000000000000000000000001e1",
+            "1e29",
+            "1e-29",
+            "1e",
+            "e5",
+            "1e5.5",
+            "1e2e3",
+            "1e99999999999",
+        ] {
+            assert!(size(&format!("\"{wrong}\"")).is_err(), "{wrong}");
+        }
     }
 
     #[test]

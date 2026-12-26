@@ -42,8 +42,10 @@ closes, and how its errors look.
   A binary floating point number is refused where the language can tell.
 - **Times are microseconds**, in fields that end in `_us`.
 - **An order is never lost without a word.** A call that places, changes or cancels an
-  order is sent to its end even when the caller stops waiting. When the answer is lost,
-  the error has the kind `outcome_unknown` and the client order id to look it up with.
+  order is under way as soon as it is made, and it is sent to its end even when the caller
+  stops waiting or closes the exchange. When the answer is lost, the error has the kind
+  `outcome_unknown`, and it names the client order id if the order has one. So the examples
+  give each order an id of their own: with it the order can always be looked up.
 - **Secrets are not shown.** Keys do not appear in printed settings or in errors.
 - **Closing wakes readers.** A closed stream ends for the one who waits for it.
 - **Types are complete.** The strictest type check of the language passes on the package

@@ -206,6 +206,13 @@ describe("calls", () => {
     closed.close();
     await refusal(() => closed.ticker(SYMBOL));
   });
+
+  it("still answers a call made before it was closed", async () => {
+    const closed = mock();
+    const placed = closed.placeOrder(market());
+    closed.close();
+    assert.ok((await soon(placed)).order_id);
+  });
 });
 
 describe("streams", () => {

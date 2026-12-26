@@ -89,12 +89,13 @@ for event := range stream.Events() {
 Every error of an exchange is a `*tradersdk.Error`. Its `Kind` is the same on all exchanges, and `Code` is the one of the exchange.
 
 ```go
+order.ClientOrderID = rand.Text() // from crypto/rand
 placed, err := exchange.PlaceOrder(ctx, order)
 var failure *tradersdk.Error
 if errors.As(err, &failure) && failure.Kind == tradersdk.ErrorKindOutcomeUnknown {
 	// The order may exist. Look it up before you send another one.
 	found, err := exchange.Order(ctx, order.Symbol, &tradersdk.OrderOptions{
-		ClientOrderID: failure.ClientOrderID,
+		ClientOrderID: order.ClientOrderID,
 	})
 	fmt.Println(found.Status, err)
 }

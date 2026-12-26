@@ -2,8 +2,10 @@
 
 import asyncio
 import gc
+import json
 import os
 import pickle
+import socket
 import subprocess
 import sys
 import unittest
@@ -174,6 +176,33 @@ class Calls(unittest.IsolatedAsyncioTestCase):
                 return
         self.fail("the order never arrived")
 
+    async def test_an_order_is_under_way_at_once(self) -> None:
+        # The future is cancelled before the library had time to look at it.
+        for number in range(50):
+            name = f"python-at-once-{number}"
+            order = json.dumps(
+                {
+                    "symbol": SYMBOL,
+                    "side": "buy",
+                    "order_type": "market",
+                    "quantity": "0.001",
+                    "client_order_id": name,
+                }
+            )
+            call = self.exchange._client.call("place_order", f'{{"order": {order}}}')
+            call.cancel()
+        await asyncio.sleep(0.5)
+        for number in range(50):
+            name = f"python-at-once-{number}"
+            found = await self.exchange.order(SYMBOL, client_order_id=name)
+            self.assertEqual(found.status, "filled")
+
+    async def test_a_closed_exchange_still_answers_a_call_made_before(self) -> None:
+        placed = asyncio.create_task(self.exchange.place_order(market()))
+        await asyncio.sleep(0)
+        self.exchange.close()
+        self.assertTrue((await placed).order_id)
+
     async def test_a_closed_exchange_refuses_calls(self) -> None:
         self.exchange.close()
         with self.assertRaises(ExchangeError):
@@ -219,6 +248,23 @@ class Streams(unittest.IsolatedAsyncioTestCase):
         events.close()
         self.assertEqual(await asyncio.wait_for(reader, 5), 0)
         self.assertEqual(await read(), 0)
+
+    async def test_closing_ends_the_wait_for_the_connection(self) -> None:
+        with socket.create_server(("127.0.0.1", 0)) as silent:
+            # It takes the connection and never says a word.
+            host = f"ws://127.0.0.1:{silent.getsockname()[1]}"
+            exchange = mock(ws_host=host)
+            events = exchange.account_events()
+
+            async def read() -> int:
+                return len([event async for event in events])
+
+            reader = asyncio.create_task(read())
+            await asyncio.sleep(0.05)
+            self.assertFalse(reader.done())
+            events.close()
+            self.assertEqual(await asyncio.wait_for(reader, 1), 0)
+            exchange.close()
 
     async def test_a_reader_that_gave_up_loses_nothing(self) -> None:
         async with self.exchange.account_events() as events:

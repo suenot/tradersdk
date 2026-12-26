@@ -36,8 +36,12 @@ sees it filled on the stream of the account.
 - **Two ways to wait:** `tradersdk_call` and `tradersdk_next` block, the functions with
   `start` in their name call you back from a thread of the library.
 - **Streams** are read event by event with `tradersdk_next` or `tradersdk_start_next`.
-- **Memory:** give every text of the library back with `tradersdk_free`.
+- **Memory:** a text that a function writes to its last parameter is yours: give it back
+  with `tradersdk_free`. The texts of `tradersdk_version` and `tradersdk_exchanges` and
+  the one that a callback gets belong to the library. Copy what a callback should keep.
+- **Closing a client** leaves the calls that were made before under way: each still gets
+  its answer.
 - **An order under way cannot be cancelled** with `tradersdk_cancel`: it still reaches the
   exchange, and you get its answer.
 
-For Python there is a ready [package](../../bindings/python).
+Python, JavaScript and Go have a ready package in [bindings](../../bindings).

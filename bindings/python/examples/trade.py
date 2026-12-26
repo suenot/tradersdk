@@ -5,6 +5,7 @@ It needs a key. scripts/test_python.sh runs it on a mock exchange.
 
 import asyncio
 import os
+import uuid
 from typing import Optional
 
 from tradersdk import Credentials, Exchange, ExchangeError, OrderRequest
@@ -28,12 +29,19 @@ async def trade(
 
         await exchange.connect_orders()
         async with exchange.account_events() as events:
-            order = OrderRequest("BTC/USDT:USDT", "buy", "market", quantity="0.001")
+            # An id of your own finds the order even when its answer is lost.
+            order = OrderRequest(
+                "BTC/USDT:USDT",
+                "buy",
+                "market",
+                quantity="0.001",
+                client_order_id=uuid.uuid4().hex,
+            )
             try:
                 placed = await exchange.place_order(order)
             except ExchangeError as error:
                 if error.kind == "outcome_unknown":
-                    print("look the order up before a new one:", error.client_order_id)
+                    print("look the order up before a new one:", order.client_order_id)
                 raise
             print("order", placed.order_id)
             async for event in events:

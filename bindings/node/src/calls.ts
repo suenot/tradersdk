@@ -452,8 +452,9 @@ export class Exchange extends Connection {
   }
 
   /**
-   * Trades and order book changes as they happen. The stream connects again by itself.
-   * When the reader is slower than the market, events wait and none is dropped.
+   * Trades and order book changes as they happen. The stream connects after this call
+   * returns, and again by itself. When the reader is slower than the market, events
+   * wait and none is dropped. Prices and sizes are exact up to 15 digits.
    *
    * @param symbols Unified symbols, or the symbols of the exchange.
    */
