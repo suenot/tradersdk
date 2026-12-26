@@ -76,7 +76,6 @@ fn types(api: &Api) -> String {
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Literal, Optional, Union
@@ -90,9 +89,11 @@ ExchangeName = Literal[
 ",
         words(api.exchanges.iter().map(|name| (name.as_str(), "")))
     );
+    let mut public = vec!["ExchangeName", "Number"];
     // An alias of a union needs its members first.
     let settings = |known: &&Type| known.name != "ExchangeConfig";
     for known in api.types.iter().filter(settings) {
+        public.push(&known.name);
         match &known.shape {
             Shape::Choice(choice) => {
                 let words = words(
@@ -100,7 +101,7 @@ ExchangeName = Literal[
                         .iter()
                         .map(|word| (word.word.as_str(), word.doc.as_str())),
                 );
-                text += &format!("\n{} = Literal[\n{words}]\n", known.name);
+                text += &format!("\n\n{} = Literal[\n{words}]\n", known.name);
                 text += &doc(&known.doc, "");
             }
             Shape::Record(fields) => {
@@ -108,6 +109,7 @@ ExchangeName = Literal[
             }
             Shape::Union(variants) => {
                 for variant in variants {
+                    public.push(&variant.name);
                     let tag = Some(variant.tag.as_str());
                     text += &class(
                         &variant.name,
@@ -129,7 +131,9 @@ ExchangeName = Literal[
             }
         }
     }
-    text
+    public.sort_unstable();
+    let public = words(public.into_iter().map(|name| (name, "")));
+    text + &format!("\n\n__all__ = [\n{public}]\n")
 }
 
 fn words<'a>(words: impl Iterator<Item = (&'a str, &'a str)>) -> String {

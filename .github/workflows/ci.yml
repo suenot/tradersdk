@@ -38,6 +38,40 @@ jobs:
       - name: JSON schemas are current
         run: ./scripts/check_schemas.sh
 
+      - name: Contract and types of the language packages are current
+        run: cargo run -p tradersdk-bindgen -- --check
+
+      - name: C program
+        run: ./scripts/test_c.sh
+
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: python
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: |
+          pip install maturin mypy
+          (cd bindings/python && maturin build --profile dev --out "$RUNNER_TEMP/wheels")
+          pip install "$RUNNER_TEMP"/wheels/*.whl
+      - name: Test on the mock exchange
+        run: ./scripts/test_python.sh
+      - name: Types
+        run: |
+          mypy --strict --python-version 3.10 bindings/python/examples bindings/python/tests
+          cd bindings/python && mypy --strict tradersdk
+
   minimal-features:
     name: single-exchange build
     runs-on: ubuntu-latest

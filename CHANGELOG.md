@@ -3,6 +3,14 @@
 All notable changes to TraderSDK. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [SemVer](https://semver.org/), single source `Cargo.toml` of the `tradersdk` package.
 
 ## [Unreleased]
+### Added
+- A Python package for all 24 exchanges with every call of the `Exchange` trait, the account stream and the market stream. It works with asyncio, has complete types and exact amounts. (#246)
+- A C library with one header, on which any other language can build. (#245)
+- `bindings/contract.json` describes every call, stream and type of the packages as JSON Schema. (#245)
+### Changed
+- `scripts/generate_types.sh` writes the JSON schemas and the types of the language packages. Before, it wrote Pydantic models into a folder next to the repository. (#246)
+### Removed
+- The Python classes `PyBybitTrader` and `PyBingxTrader`. Use `Exchange("bybit", "swap")` and `Exchange("bingx", "swap")` of the new package. (#246)
 
 ## [0.13.0] - 2026-12-26
 On MEXC futures an order that closes a position is sent at once while your program reads the account events. Before, the adapter asked MEXC for the position first, and the price could move in that time.

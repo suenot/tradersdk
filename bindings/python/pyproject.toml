@@ -1,0 +1,38 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "tradersdk"
+description = "One API for 24 crypto exchanges: market data, orders and account streams, on a Rust core"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "suenot" }]
+requires-python = ">=3.9"
+keywords = ["trading", "cryptocurrency", "exchange", "websocket", "asyncio"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Typing :: Typed",
+]
+# The version is that of the Rust workspace.
+dynamic = ["version"]
+
+[project.urls]
+Homepage = "https://tradersdk.com"
+Repository = "https://github.com/suenot/tradersdk"
+Changelog = "https://github.com/suenot/tradersdk/blob/main/CHANGELOG.md"
+
+[tool.maturin]
+manifest-path = "../../crates/tradersdk-python/Cargo.toml"
+module-name = "tradersdk._native"
+python-source = "."
+include = ["tradersdk/py.typed"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"

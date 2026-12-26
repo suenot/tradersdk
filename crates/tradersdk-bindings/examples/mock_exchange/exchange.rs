@@ -373,16 +373,18 @@ fn market_news(topic: &str) -> Vec<Value> {
     }
     let book = |kind: &str, update: u64, bids: Value, asks: Value| {
         json!({"topic": topic, "type": kind, "ts": now, "data": {
-            "s": symbol, "b": bids, "a": asks, "u": update, "seq": 9_007_199_254_740_993_u64,
+            "s": symbol, "b": bids, "a": asks, "u": update, "seq": update,
         }})
     };
+    // More than a double holds, so that a binding that reads it as one is caught.
+    let first = 9_007_199_254_740_992;
     vec![
         book(
             "snapshot",
-            1,
+            first,
             json!([["47110.4", "1.5"], ["47110.3", "0.25"]]),
             json!([["47110.5", "2"]]),
         ),
-        book("delta", 2, json!([["47110.3", "0"]]), json!([])),
+        book("delta", first + 1, json!([["47110.3", "0"]]), json!([])),
     ]
 }
