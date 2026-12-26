@@ -2,9 +2,11 @@
 //!
 //! `bindings/python` turns the texts into types. Nothing else imports this module.
 
+mod answer;
+
+use answer::{future, runtime};
 use pyo3::exceptions::PyException;
 use pyo3::prelude::*;
-use pyo3_async_runtimes::tokio::{future_into_py, get_runtime};
 use std::sync::Arc;
 use tradersdk_core::ExchangeError;
 
@@ -27,7 +29,7 @@ struct Client(Arc<tradersdk_bindings::Client>);
 impl Client {
     #[new]
     fn new(settings: &str) -> PyResult<Self> {
-        let _runtime = get_runtime().enter();
+        let _runtime = runtime().enter();
         let client = tradersdk_bindings::Client::open(settings).map_err(failure)?;
         Ok(Self(Arc::new(client)))
     }
@@ -46,7 +48,7 @@ impl Client {
         params: String,
     ) -> PyResult<Bound<'py, PyAny>> {
         let client = self.0.clone();
-        future_into_py(py, async move {
+        future(py, async move {
             client.call(&method, &params).await.map_err(failure)
         })
     }
@@ -59,7 +61,7 @@ impl Client {
         params: String,
     ) -> PyResult<Bound<'py, PyAny>> {
         let client = self.0.clone();
-        future_into_py(py, async move {
+        future(py, async move {
             let events = client.subscribe(&stream, &params).await;
             Ok(Events(Arc::new(events.map_err(failure)?)))
         })
@@ -67,7 +69,7 @@ impl Client {
 
     fn close(&self) {
         // The connections end inside of the runtime they live in.
-        let _runtime = get_runtime().enter();
+        let _runtime = runtime().enter();
         self.0.close();
     }
 }
@@ -84,10 +86,15 @@ struct Events(Arc<tradersdk_bindings::Events>);
 
 #[pymethods]
 impl Events {
-    /// The next event as JSON, or None at the end.
-    fn next<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+    /// The next event as JSON, or None when there is none now.
+    fn take(&self) -> Option<String> {
+        self.0.take()
+    }
+
+    /// Wait for the next event. False at the end.
+    fn ready<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let events = self.0.clone();
-        future_into_py(py, async move { Ok(events.next().await) })
+        future(py, async move { Ok(events.ready().await) })
     }
 
     fn close(&self) {
@@ -97,9 +104,6 @@ impl Events {
 
 #[pymodule]
 fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
-    let mut runtime = tokio::runtime::Builder::new_multi_thread();
-    runtime.enable_all().thread_name("tradersdk");
-    pyo3_async_runtimes::tokio::init(runtime);
     module.add("version", tradersdk_bindings::VERSION)?;
     module.add("exchanges", tradersdk_bindings::exchanges())?;
     module.add("Failure", module.py().get_type::<Failure>())?;

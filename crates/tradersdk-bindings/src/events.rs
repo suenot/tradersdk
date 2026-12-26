@@ -2,7 +2,10 @@
 
 use rust_decimal::Decimal;
 use std::collections::HashMap;
+use std::future::Future;
+use std::pin::pin;
 use std::sync::Arc;
+use std::task::{Context, Poll, Waker};
 use tokio::sync::{mpsc, watch, Mutex};
 use tokio::task::JoinHandle;
 use tradersdk_core::exchange::{
@@ -42,8 +45,36 @@ pub const STREAMS: &[StreamInfo] = &[
 /// An open stream.
 #[derive(Debug)]
 pub struct Events {
-    source: Mutex<Option<Source>>,
+    state: Mutex<State>,
     closed: watch::Sender<bool>,
+}
+
+#[derive(Debug)]
+struct State {
+    /// `None` when the stream has ended.
+    source: Option<Source>,
+    /// An event that [`Events::ready`] has seen and nobody has taken yet.
+    seen: Option<String>,
+}
+
+impl State {
+    /// The next event as JSON. Dropping the future loses no event.
+    async fn read(&mut self) -> Option<String> {
+        if let Some(event) = self.seen.take() {
+            return Some(event);
+        }
+        let event = match self.source.as_mut()? {
+            Source::Account(stream) => stream.recv().await.map(|event| json(&account(event))),
+            Source::Market(market) => {
+                let event = market.events.recv().await;
+                event.map(|event| json(&market_event(event, &market.symbols)))
+            }
+        };
+        if event.is_none() {
+            self.source = None;
+        }
+        event
+    }
 }
 
 #[derive(Debug)]
@@ -69,7 +100,10 @@ impl Drop for Market {
 impl Events {
     fn new(source: Source) -> Self {
         Self {
-            source: Mutex::new(Some(source)),
+            state: Mutex::new(State {
+                source: Some(source),
+                seen: None,
+            }),
             closed: watch::Sender::new(false),
         }
     }
@@ -79,33 +113,52 @@ impl Events {
     ///
     /// Dropping the future loses no event. Of two readers each event goes to one.
     pub async fn next(&self) -> Option<String> {
-        let mut closed = self.closed.subscribe();
-        let read = async {
-            let mut source = self.source.lock().await;
-            let event = match source.as_mut()? {
-                Source::Account(stream) => stream.recv().await.map(|event| json(&account(event))),
-                Source::Market(market) => {
-                    let event = market.events.recv().await;
-                    event.map(|event| json(&market_event(event, &market.symbols)))
-                }
-            };
-            if event.is_none() {
-                *source = None;
-            }
-            event
-        };
-        let event = tokio::select! {
-            biased;
-            _ = closed.wait_for(|closed| *closed) => None,
-            event = read => event,
-        };
-        if event.is_none() {
-            self.release();
-        }
-        event
+        self.until_closed(async { self.state.lock().await.read().await })
+            .await
     }
 
-    /// Close the stream. A reader that waits in [`Events::next`] gets `None`.
+    /// Wait until [`Events::take`] has an event. False when the stream has ended or
+    /// was closed.
+    ///
+    /// With several readers another one may take the event first: then wait again.
+    pub async fn ready(&self) -> bool {
+        let see = async {
+            let mut state = self.state.lock().await;
+            state.seen = state.read().await;
+            state.seen.is_some().then_some(())
+        };
+        self.until_closed(see).await.is_some()
+    }
+
+    /// The next event if there is one now, as [`Events::next`] has it.
+    ///
+    /// A reader that takes events until there is none, and only then waits in
+    /// [`Events::ready`], waits once for many events. It also loses none when its wait
+    /// is given up at the moment an event arrives.
+    pub fn take(&self) -> Option<String> {
+        // Another reader waits, so there is none.
+        let mut state = self.state.try_lock().ok()?;
+        let read = pin!(state.read());
+        match read.poll(&mut Context::from_waker(Waker::noop())) {
+            Poll::Ready(event) => event,
+            Poll::Pending => None,
+        }
+    }
+
+    async fn until_closed<T>(&self, read: impl Future<Output = Option<T>>) -> Option<T> {
+        let mut closed = self.closed.subscribe();
+        let answer = tokio::select! {
+            biased;
+            _ = closed.wait_for(|closed| *closed) => None,
+            answer = read => answer,
+        };
+        if answer.is_none() {
+            self.release();
+        }
+        answer
+    }
+
+    /// Close the stream. A reader that waits is told that it has ended.
     pub fn close(&self) {
         self.closed.send_replace(true);
         self.release();
@@ -113,8 +166,9 @@ impl Events {
 
     /// Drop the connection, unless a reader holds it: that one does it then.
     fn release(&self) {
-        if let Ok(mut source) = self.source.try_lock() {
-            *source = None;
+        if let Ok(mut state) = self.state.try_lock() {
+            state.source = None;
+            state.seen = None;
         }
     }
 }

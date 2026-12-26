@@ -367,6 +367,36 @@ async fn closing_a_stream_wakes_its_reader() {
 }
 
 #[tokio::test]
+async fn a_reader_takes_what_is_there_and_waits_for_the_rest() {
+    let (_exchange, client) = open().await;
+    let events = client.subscribe("account_events", "").await.unwrap();
+    assert_eq!(events.take(), None);
+    let wait = Duration::from_millis(20);
+    assert!(tokio::time::timeout(wait, events.ready()).await.is_err());
+
+    let order = json!({"order": {"symbol": SYMBOL, "side": "buy", "order_type": "market",
+        "quantity": "0.001"}});
+    call(&client, "place_order", order).await;
+    let wait = Duration::from_secs(5);
+    let mut types = Vec::new();
+    while types.len() < 2 {
+        // Asking twice takes nothing.
+        assert!(tokio::time::timeout(wait, events.ready()).await.unwrap());
+        assert!(tokio::time::timeout(wait, events.ready()).await.unwrap());
+        while let Some(event) = events.take() {
+            let event: Value = serde_json::from_str(&event).unwrap();
+            types.push(event["type"].as_str().unwrap().to_owned());
+        }
+    }
+    types.sort();
+    assert_eq!(types, ["fill", "order"]);
+
+    events.close();
+    assert_eq!(events.take(), None);
+    assert!(!events.ready().await);
+}
+
+#[tokio::test]
 async fn a_closed_client_refuses_calls() {
     let (exchange, client) = open().await;
     client.close();

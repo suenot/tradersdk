@@ -199,12 +199,13 @@ class Stream(Generic[E]):
     async def __anext__(self) -> E:
         if self._events is None:
             await self._open()
-        event = None
-        if self._events is not None and not self._closed:
-            event = await self._events.next()
-        if event is None:
-            raise StopAsyncIteration
-        return self._read(json.loads(event))
+        while self._events is not None and not self._closed:
+            event = self._events.take()
+            if event is not None:
+                return self._read(json.loads(event))
+            if not await self._events.ready():
+                break
+        raise StopAsyncIteration
 
     def close(self) -> None:
         """Close the stream. A reader that waits for an event is done then."""
