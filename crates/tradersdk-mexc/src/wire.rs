@@ -597,7 +597,7 @@ pub(crate) struct FuturesAsset {
     pub available_balance: Decimal,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct PositionRow {
     #[serde(with = "num::text")]
@@ -612,6 +612,12 @@ pub(crate) struct PositionRow {
     /// 1 isolated, 2 cross.
     #[serde(with = "num::int")]
     pub open_type: i64,
+    /// 1 holding, 2 taken over by MEXC, 3 closed.
+    #[serde(default, with = "num::int_opt")]
+    state: Option<i64>,
+    /// Grows with every change of the position.
+    #[serde(default, with = "num::int_opt")]
+    version: Option<i64>,
     #[serde(default, with = "num::dec_opt")]
     hold_avg_price: Option<Decimal>,
     #[serde(default, with = "num::dec_opt")]
@@ -632,6 +638,25 @@ pub(crate) struct PositionRow {
 }
 
 impl PositionRow {
+    pub fn is_open(&self) -> bool {
+        self.hold_vol > Decimal::ZERO && self.state != Some(3)
+    }
+
+    /// Whether an order that closes the position can be made from this row.
+    pub fn is_complete(&self) -> bool {
+        matches!(self.position_type, 1 | 2)
+            && matches!(self.open_type, 1 | 2)
+            && self.position_id.parse::<i64>().is_ok()
+    }
+
+    pub fn is_same_position(&self, other: &Self) -> bool {
+        (&self.position_id, self.open_type) == (&other.position_id, other.open_type)
+    }
+
+    pub fn is_newer_than(&self, other: &Self) -> bool {
+        matches!((self.version, other.version), (Some(this), Some(that)) if this > that)
+    }
+
     fn side(&self) -> ExchangeResult<PositionSide> {
         match self.position_type {
             1 => Ok(PositionSide::Long),

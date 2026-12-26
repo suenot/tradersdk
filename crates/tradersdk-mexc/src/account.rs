@@ -54,6 +54,12 @@ pub(crate) struct Feed {
     listen_key: Option<String>,
 }
 
+impl Drop for Feed {
+    fn drop(&mut self) {
+        self.trader.held().forget();
+    }
+}
+
 fn unreadable(what: impl std::fmt::Display) -> ExchangeError {
     ExchangeError::invalid_response(NAME, format!("account stream: {what}"))
 }
@@ -271,7 +277,20 @@ impl Feed {
             }
         })
         .await?;
+        self.read_positions().await;
         Ok(socket)
+    }
+
+    /// MEXC does not say that it pushes the positions that are open already, so
+    /// the list is read once. The stream works without it too.
+    async fn read_positions(&self) {
+        let held = self.trader.held();
+        let asked = held.asking();
+        match tokio::time::timeout(ANSWER, self.trader.open_rows(None)).await {
+            Ok(Ok(rows)) => held.fill(asked, rows),
+            Ok(Err(error)) => tracing::warn!(%error, "open positions not read"),
+            Err(_) => tracing::warn!("open positions not read in time"),
+        }
     }
 
     fn futures_event(&self, message: Message) -> ExchangeResult<Option<AccountEvent>> {
@@ -285,7 +304,11 @@ impl Feed {
                 let row: FuturesFill = serde_json::from_value(message.data).map_err(unreadable)?;
                 Some(AccountEvent::Fill(row.fill(&names)?))
             }
-            // Positions, balances and the rest are pushed too.
+            "push.personal.position" => {
+                self.trader.held().update(message.data);
+                None
+            }
+            // Balances and the rest are pushed too.
             _ => None,
         })
     }
@@ -332,6 +355,10 @@ impl AccountFeed for Feed {
             }
             Frame::Text(_) => Ok(()),
         }
+    }
+
+    fn on_lost(&mut self) {
+        self.trader.held().forget();
     }
 
     fn refresh_every(&self) -> Option<Duration> {
