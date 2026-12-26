@@ -138,7 +138,7 @@ impl ExchangeConfig {
 #[cfg_attr(feature = "contract", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct OrderRequest {
-    /// Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+    /// `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
     pub symbol: String,
     /// Buy or sell.
     pub side: OrderSide,
@@ -248,7 +248,7 @@ impl OrderRequest {
 #[cfg_attr(feature = "contract", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct EntryRequest {
-    /// Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+    /// `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
     pub symbol: String,
     /// Long or short.
     pub side: PositionSide,
@@ -354,7 +354,7 @@ params! {
     }
 
     OrderBookParams {
-        /// Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+        /// `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
         pub symbol: String,
         /// Levels on each side.
         #[serde(default = "depth")]
@@ -362,7 +362,7 @@ params! {
     }
 
     CandlesParams {
-        /// Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+        /// `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
         pub symbol: String,
         /// Length of a candle.
         pub interval: Interval,
@@ -375,7 +375,7 @@ params! {
     }
 
     TradesParams {
-        /// Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+        /// `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
         pub symbol: String,
         /// Most trades to return.
         #[serde(default = "limit")]
@@ -383,7 +383,7 @@ params! {
     }
 
     SymbolHistoryParams {
-        /// Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+        /// `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
         pub symbol: String,
         /// The first entries from this time on. Without it the newest ones.
         #[serde(default)]
@@ -394,7 +394,7 @@ params! {
     }
 
     IntervalHistoryParams {
-        /// Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+        /// `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
         pub symbol: String,
         /// Time between two entries.
         pub interval: Interval,
@@ -419,21 +419,21 @@ params! {
     }
 
     LeverageParams {
-        /// Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+        /// `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
         pub symbol: String,
         /// Leverage.
         pub leverage: u32,
     }
 
     MarginModeParams {
-        /// Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+        /// `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
         pub symbol: String,
         /// Cross or isolated.
         pub margin_mode: MarginMode,
     }
 
     PositionModeParams {
-        /// Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+        /// `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
         pub symbol: String,
         /// One position per symbol, or a long and a short.
         pub position_mode: PositionMode,
@@ -450,7 +450,7 @@ params! {
     }
 
     OrderIdParams {
-        /// Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+        /// `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
         pub symbol: String,
         /// Id of the exchange. Give this or `client_order_id`.
         #[serde(default)]
@@ -461,7 +461,7 @@ params! {
     }
 
     EditOrderParams {
-        /// Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+        /// `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
         pub symbol: String,
         /// Id of the exchange. Give this or `client_order_id`.
         #[serde(default)]
@@ -478,7 +478,7 @@ params! {
     }
 
     ClosePositionParams {
-        /// Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+        /// `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
         pub symbol: String,
         /// Only this side of a hedged account.
         #[serde(default)]

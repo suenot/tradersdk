@@ -51,7 +51,10 @@ fn open(exchange: &MockExchange) -> u64 {
 
 /// The mock exchange runs in the runtime of the library.
 fn mock() -> (MockExchange, u64) {
-    let exchange = RUNTIME.block_on(MockExchange::start());
+    let Ok(runtime) = runtime() else {
+        panic!("the system starts threads")
+    };
+    let exchange = runtime.block_on(MockExchange::start());
     let client = open(&exchange);
     (exchange, client)
 }
@@ -208,7 +211,14 @@ fn wrong_arguments_are_errors() {
     let status = unsafe { tradersdk_subscribe(0, ping.as_ptr(), null(), &mut events, &mut error) };
     refused(status, error, "closed");
     assert_eq!(events, 0);
-    // Nobody has to look at the results.
+    // Nobody has to look at the results, and what nobody can close is not kept.
+    let config = c(r#"{"name": "bybit", "market_type": "spot"}"#);
+    let mut info = null_mut();
+    let status = unsafe { tradersdk_open(config.as_ptr(), null_mut(), &mut info) };
+    let info = take(info).unwrap();
+    assert_eq!(status, OK);
+    let kept = |client: &Arc<Client>| client.info() == info;
+    assert!(!CLIENTS.all().values().any(kept));
     assert_eq!(
         unsafe { tradersdk_open(null(), null_mut(), null_mut()) },
         ERROR
@@ -246,9 +256,27 @@ fn a_panic_does_not_leave_the_library() {
     assert_eq!(kind(take(error)), "other");
     let (context, results) = results();
     let callback = Callback { done, context };
-    start(callback, false, async { panic!("a test") });
+    start(callback, false, || Ok(async { panic!("a test") }));
     let (status, error) = results.recv_timeout(LONG).unwrap();
     assert_eq!((status, kind(error)), (ERROR, json!("other")));
+
+    let (context, results) = self::results();
+    let callback = Callback { done, context };
+    start::<std::future::Ready<Outcome>>(callback, false, || panic!("a test"));
+    let (status, error) = results.recv_timeout(LONG).unwrap();
+    assert_eq!((status, kind(error)), (ERROR, json!("other")));
+    close(|| panic!("a test"));
+}
+
+/// A call that was started is under way, whatever happens to its client.
+#[test]
+fn a_call_outlives_its_client() {
+    for _ in 0..50 {
+        let (_exchange, client) = mock();
+        let (_, placed) = start_call(client, "place_order", market_order("c"));
+        tradersdk_close(client);
+        assert_eq!(placed.recv_timeout(LONG).unwrap().0, OK);
+    }
 }
 
 #[test]

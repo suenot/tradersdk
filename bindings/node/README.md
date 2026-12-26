@@ -42,6 +42,7 @@ const order: OrderRequest = {
   order_type: "limit",
   quantity: "0.001",
   price: "40000",
+  client_order_id: crypto.randomUUID().replaceAll("-", ""),
 };
 try {
   const placed = await exchange.placeOrder(order);
@@ -51,7 +52,7 @@ try {
 } catch (error) {
   if (error instanceof ExchangeError && error.kind === "outcome_unknown") {
     // The answer was lost. Look the order up before you send another one.
-    const { client_order_id } = error;
+    const { client_order_id } = order;
     console.log(await exchange.order(order.symbol, { client_order_id }));
   }
   throw error;

@@ -28,18 +28,23 @@ pip install "git+https://github.com/suenot/tradersdk#subdirectory=bindings/pytho
 ## Place an order
 
 ```python
+from uuid import uuid4
+
 from tradersdk import Credentials, Exchange, ExchangeError, OrderRequest
 
+order = OrderRequest(
+    "BTC/USDT:USDT", "buy", "limit",
+    quantity="0.001", price="40000", client_order_id=uuid4().hex,
+)
 async with Exchange("bybit", "swap", credentials=Credentials(key, secret)) as exchange:
     await exchange.connect_orders()
     async with exchange.account_events() as events:
-        order = OrderRequest("BTC/USDT:USDT", "buy", "limit", quantity="0.001", price="40000")
         try:
             placed = await exchange.place_order(order)
         except ExchangeError as error:
             if error.kind == "outcome_unknown":
                 # The answer was lost. Look the order up before you send another one.
-                found = await exchange.order(order.symbol, client_order_id=error.client_order_id)
+                found = await exchange.order(order.symbol, client_order_id=order.client_order_id)
             raise
         async for event in events:
             if event.type == "fill" and event.fill.order_id == placed.order_id:

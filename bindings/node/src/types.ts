@@ -560,7 +560,7 @@ export type PositionMode =
 
 /** An order to place. Give its size as `quantity` or as `quote_quantity`. */
 export interface OrderRequest {
-  /** Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual. */
+  /** `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual. */
   symbol: string;
   /** Buy or sell. */
   side: OrderSide;
@@ -833,7 +833,7 @@ export interface ClosedPosition {
 
 /** A position to open from an amount of margin. */
 export interface EntryRequest {
-  /** Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual. */
+  /** `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual. */
   symbol: string;
   /** Long or short. */
   side: PositionSide;

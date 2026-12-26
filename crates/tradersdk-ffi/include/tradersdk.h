@@ -11,7 +11,8 @@
  *
  * Every function can be used from any thread. A function that returns a status
  * writes one text to its last parameter: the answer after TRADERSDK_OK, the
- * error after TRADERSDK_ERROR, and NULL otherwise. Free it with tradersdk_free.
+ * error after TRADERSDK_ERROR, and NULL otherwise. Free this text, and no other,
+ * with tradersdk_free.
  */
 #ifndef TRADERSDK_H
 #define TRADERSDK_H
@@ -39,6 +40,9 @@ extern "C" {
  * NULL unless the status is TRADERSDK_OK or TRADERSDK_ERROR.
  *
  * Return quickly, and use no function here that waits.
+ *
+ * Only when the system has no threads for the library, it is called by the
+ * function that should have started the call, which then returns 0.
  */
 typedef void (*tradersdk_done)(void *context, int32_t status, const char *text);
 
@@ -55,12 +59,14 @@ const char *tradersdk_exchanges(void);
  *         {"name": "bybit", "market_type": "swap"}.
  * client: gets the number of the client, or 0.
  * answer: gets "info" of the contract, what the exchange can do.
+ *
+ * With NULL for client nothing stays open. That checks the settings.
  */
 int32_t tradersdk_open(const char *config, uint64_t *client, char **answer);
 
 /*
- * Close the client and its connections. Later calls are refused, a call under
- * way still gets its answer, open streams stay open.
+ * Close the client and its connections. Later calls are refused, a call that was
+ * made or started before still gets its answer, open streams stay open.
  */
 void tradersdk_close(uint64_t client);
 
@@ -73,9 +79,11 @@ int32_t tradersdk_call(uint64_t client, const char *method, const char *params,
                        char **answer);
 
 /*
- * Open a stream and wait until the exchange has accepted it.
+ * Open a stream.
  *
- * stream: "account_events" or "market_events".
+ * stream: "account_events" waits until the exchange has accepted it.
+ *         "market_events" checks the symbols and connects after this returns;
+ *         when it cannot connect it tries again until the stream is closed.
  * events: gets the number of the stream, or 0.
  * error:  gets the error. It is NULL after TRADERSDK_OK.
  */

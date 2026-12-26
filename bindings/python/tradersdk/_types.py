@@ -726,7 +726,7 @@ class OrderRequest:
     """An order to place. Give its size as `quantity` or as `quote_quantity`."""
 
     symbol: str
-    """Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual."""
+    """`BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual."""
 
     side: OrderSide
     """Buy or sell."""
@@ -1101,7 +1101,7 @@ class EntryRequest:
     """A position to open from an amount of margin."""
 
     symbol: str
-    """Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual."""
+    """`BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual."""
 
     side: PositionSide
     """Long or short."""

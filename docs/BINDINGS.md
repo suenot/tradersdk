@@ -9,7 +9,7 @@ tradersdk-bindings                       every call and stream, JSON in and out
         |                  |                |
 tradersdk-python   tradersdk-node   tradersdk-ffi         native modules, C library
         |                  |                |
-bindings/python    bindings/node    any other language    types, calls and errors
+bindings/python    bindings/node    bindings/go           types, calls and errors
 ```
 
 ## What is written by hand and what is not
@@ -42,8 +42,10 @@ closes, and how its errors look.
   A binary floating point number is refused where the language can tell.
 - **Times are microseconds**, in fields that end in `_us`.
 - **An order is never lost without a word.** A call that places, changes or cancels an
-  order is sent to its end even when the caller stops waiting. When the answer is lost,
-  the error has the kind `outcome_unknown` and the client order id to look it up with.
+  order is under way as soon as it is made, and it is sent to its end even when the caller
+  stops waiting or closes the exchange. When the answer is lost, the error has the kind
+  `outcome_unknown`, and it names the client order id if the order has one. So the examples
+  give each order an id of their own: with it the order can always be looked up.
 - **Secrets are not shown.** Keys do not appear in printed settings or in errors.
 - **Closing wakes readers.** A closed stream ends for the one who waits for it.
 - **Types are complete.** The strictest type check of the language passes on the package
@@ -61,10 +63,12 @@ every language use it, so they all see the same answers. No real exchange is con
 | `tradersdk-ffi` | `cargo test -p tradersdk-ffi` and `./scripts/test_c.sh` |
 | Python | `pip install ./bindings/python mypy` and `./scripts/test_python.sh` |
 | JavaScript, TypeScript | `bun install && bun run build:native --dev` in `bindings/node` and `./scripts/test_node.sh` |
+| Go | `./scripts/test_go.sh` |
 
 ## A new language
 
-1. Start from the C library, unless the language has a better way to call Rust.
+1. Start from the C library, unless the language has a better way to call Rust. The Go
+   module shows how: one callback for all calls, and a number for each call under way.
 2. Add a file to `crates/tradersdk-bindgen/src` that writes the types and calls, and list
    it in `main.rs`.
 3. Write the layer that waits, cancels, closes and turns errors into those of the language.

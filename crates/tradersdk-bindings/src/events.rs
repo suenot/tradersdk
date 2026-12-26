@@ -37,7 +37,7 @@ pub const STREAMS: &[StreamInfo] = &[
     },
     StreamInfo {
         name: "market_events",
-        doc: " Trades and order book changes as they happen. The stream connects again by\n itself. When the reader is slower than the market, events wait and none is\n dropped.\n",
+        doc: " Trades and order book changes as they happen. The stream connects after this\n call returns, and again by itself. When the reader is slower than the market,\n events wait and none is dropped. Prices and sizes are exact up to 15 digits.\n",
         capability: None,
     },
 ];
@@ -138,11 +138,13 @@ impl Events {
     pub fn take(&self) -> Option<String> {
         // Another reader waits, so there is none.
         let mut state = self.state.try_lock().ok()?;
-        let read = pin!(state.read());
-        match read.poll(&mut Context::from_waker(Waker::noop())) {
+        let event = match pin!(state.read()).poll(&mut Context::from_waker(Waker::noop())) {
             Poll::Ready(event) => event,
             Poll::Pending => None,
-        }
+        };
+        drop(state);
+        self.release_if_closed();
+        event
     }
 
     async fn until_closed<T>(&self, read: impl Future<Output = Option<T>>) -> Option<T> {
@@ -152,10 +154,16 @@ impl Events {
             _ = closed.wait_for(|closed| *closed) => None,
             answer = read => answer,
         };
-        if answer.is_none() {
+        self.release_if_closed();
+        answer
+    }
+
+    /// Every reader ends with this: `close` could not drop the connection while the
+    /// reader held it.
+    fn release_if_closed(&self) {
+        if *self.closed.borrow() {
             self.release();
         }
-        answer
     }
 
     /// Close the stream. A reader that waits is told that it has ended.
@@ -366,6 +374,26 @@ pub(crate) fn schemas(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The reader holds the connection when the stream is closed, and an event
+    /// arrives at that moment.
+    #[tokio::test]
+    async fn a_reader_with_an_event_also_releases_a_closed_stream() {
+        let (_sender, events) = mpsc::channel(1);
+        let events = Events::new(Source::Market(Market {
+            events,
+            task: tokio::spawn(std::future::pending()),
+            symbols: HashMap::new(),
+        }));
+        let read = events.until_closed(async {
+            let _held = events.state.lock().await;
+            events.close();
+            Some("an event")
+        });
+        assert_eq!(read.await, Some("an event"));
+        assert!(events.state.lock().await.source.is_none());
+        assert_eq!(events.next().await, None);
+    }
 
     #[test]
     fn a_float_of_a_stream_keeps_its_digits() {

@@ -156,7 +156,7 @@ class Exchange(Connection):
         """The best levels of the order book.
 
         Args:
-            symbol: Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+            symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
             depth: Levels on each side.
         """
         answer = await self._call("order_book", {
@@ -176,7 +176,7 @@ class Exchange(Connection):
         """Candles, oldest first.
 
         Args:
-            symbol: Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+            symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
             interval: Length of a candle.
             since_us: Start of the first candle. Without it the last ones are
                 returned.
@@ -199,7 +199,7 @@ class Exchange(Connection):
         """Last trades, oldest first.
 
         Args:
-            symbol: Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+            symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
             limit: Most trades to return.
         """
         answer = await self._call("public_trades", {
@@ -232,7 +232,7 @@ class Exchange(Connection):
         """Past funding payments, oldest first.
 
         Args:
-            symbol: Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+            symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
             since_us: The first entries from this time on. Without it the newest
                 ones.
             limit: Most entries to return.
@@ -269,7 +269,7 @@ class Exchange(Connection):
         """Past open interest, oldest first.
 
         Args:
-            symbol: Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+            symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
             interval: Time between two entries.
             since_us: The first entries from this time on. Without it the newest
                 ones.
@@ -317,7 +317,7 @@ class Exchange(Connection):
         only.
 
         Args:
-            symbol: Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+            symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
             leverage: Leverage.
         """
         await self._call("set_leverage", {
@@ -333,7 +333,7 @@ class Exchange(Connection):
         """Set cross or isolated margin. No error when it is already set.
 
         Args:
-            symbol: Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+            symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
             margin_mode: Cross or isolated.
         """
         await self._call("set_margin_mode", {
@@ -365,7 +365,7 @@ class Exchange(Connection):
         exchange has one mode. No error when it is already set.
 
         Args:
-            symbol: Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+            symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
             position_mode: One position per symbol, or a long and a short.
         """
         await self._call("set_position_mode", {
@@ -436,7 +436,7 @@ class Exchange(Connection):
         new one.
 
         Args:
-            symbol: Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+            symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
             order_id: Id of the exchange. Give this or `client_order_id`.
             client_order_id: Your id of the order.
             quantity: New total size, with the part already filled.
@@ -461,7 +461,7 @@ class Exchange(Connection):
         """Cancel an order. The error `order_not_found` when it is not open.
 
         Args:
-            symbol: Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+            symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
             order_id: Id of the exchange. Give this or `client_order_id`.
             client_order_id: Your id of the order.
         """
@@ -495,7 +495,7 @@ class Exchange(Connection):
         """State of an order.
 
         Args:
-            symbol: Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+            symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
             order_id: Id of the exchange. Give this or `client_order_id`.
             client_order_id: Your id of the order.
         """
@@ -577,7 +577,7 @@ class Exchange(Connection):
         The error `position_not_found` when there is nothing to close.
 
         Args:
-            symbol: Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+            symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
             side: Only this side of a hedged account.
         """
         answer = await self._call("close_position", {
@@ -628,9 +628,9 @@ class Exchange(Connection):
         book_depth: Optional[int] = None,
         buffer: int = 1024,
     ) -> Stream[MarketEvent]:
-        """Trades and order book changes as they happen. The stream connects again by
-        itself. When the reader is slower than the market, events wait and none is
-        dropped.
+        """Trades and order book changes as they happen. The stream connects after this
+        call returns, and again by itself. When the reader is slower than the market,
+        events wait and none is dropped. Prices and sizes are exact up to 15 digits.
 
         Args:
             symbols: Unified symbols, or the symbols of the exchange.

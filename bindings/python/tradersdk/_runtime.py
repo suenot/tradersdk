@@ -163,6 +163,7 @@ class Stream(Generic[E]):
         self._read = read
         self._events: Optional[_native.Events] = None
         self._opening: Optional[asyncio.Lock] = None
+        self._closing: Optional[asyncio.Future[None]] = None
         self._closed = False
 
     async def _open(self) -> Stream[E]:
@@ -170,13 +171,21 @@ class Stream(Generic[E]):
         self._opening = self._opening or asyncio.Lock()
         async with self._opening:
             if self._events is None and not self._closed:
+                opening = self._client.subscribe(self._name, self._params)
+                self._closing = asyncio.get_running_loop().create_future()
+                # `close` ends the wait too.
+                either: set[asyncio.Future[Any]] = {opening, self._closing}
                 try:
-                    events = await self._client.subscribe(self._name, self._params)
+                    await asyncio.wait(either, return_when=asyncio.FIRST_COMPLETED)
+                    if opening.done():
+                        self._events = opening.result()
+                        if self._closed:
+                            self._events.close()
                 except _native.Failure as failure:
                     raise failed(failure) from None
-                self._events = events
-                if self._closed:
-                    events.close()
+                finally:
+                    self._closing = None
+                    opening.cancel()
         return self
 
     def __await__(self) -> Generator[Any, None, Stream[E]]:
@@ -208,7 +217,10 @@ class Stream(Generic[E]):
         raise StopAsyncIteration
 
     def close(self) -> None:
-        """Close the stream. A reader that waits for an event is done then."""
+        """Close the stream. A reader that waits for an event is done then, also when the
+        stream was not open yet."""
         self._closed = True
         if self._events is not None:
             self._events.close()
+        if self._closing is not None and not self._closing.done():
+            self._closing.set_result(None)

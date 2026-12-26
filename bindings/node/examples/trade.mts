@@ -11,6 +11,8 @@ async function trade(name: ExchangeName, credentials: Credentials): Promise<void
     http_host: process.env["MOCK_HTTP_HOST"],
     ws_host: process.env["MOCK_WS_HOST"],
   });
+  // An id of your own finds the order even when its answer is lost.
+  const client_order_id = crypto.randomUUID().replaceAll("-", "");
   try {
     const ticker = await exchange.ticker("BTC/USDT:USDT");
     console.log("last price", ticker.last);
@@ -22,6 +24,7 @@ async function trade(name: ExchangeName, credentials: Credentials): Promise<void
       side: "buy",
       order_type: "market",
       quantity: "0.001",
+      client_order_id,
     });
     console.log("order", placed.order_id);
     for await (const event of events) {
@@ -32,7 +35,7 @@ async function trade(name: ExchangeName, credentials: Credentials): Promise<void
     }
   } catch (error) {
     if (error instanceof ExchangeError && error.kind === "outcome_unknown") {
-      console.log("look the order up before a new one:", error.client_order_id);
+      console.log("look the order up before a new one:", client_order_id);
     }
     throw error;
   } finally {

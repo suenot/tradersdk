@@ -17,5 +17,6 @@ for runtime in ${RUNTIMES:-node bun}; do
         bun) "$mock" bun test ./build/tests/ ;;
         *) "$mock" "$runtime" --test build/tests/exchange.test.mjs ;;
     esac
-    API_KEY=test-key API_SECRET=test-secret "$mock" "$runtime" build/examples/trade.mjs
+    EXCHANGE=bybit API_KEY=test-key API_SECRET=test-secret \
+        "$mock" "$runtime" build/examples/trade.mjs
 done

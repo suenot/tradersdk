@@ -22,19 +22,19 @@ pub fn runtime() -> &'static Runtime {
 }
 
 /// Start the work and return a future for the running loop. Cancelling the future
-/// drops the work.
-pub fn future<'py, T>(
-    py: Python<'py>,
-    work: impl Future<Output = PyResult<T>> + Send + 'static,
-) -> PyResult<Bound<'py, PyAny>>
+/// drops the work. Without a running loop nothing starts.
+pub fn future<'py, T, W>(py: Python<'py>, start: impl FnOnce() -> W) -> PyResult<Bound<'py, PyAny>>
 where
     T: for<'a> IntoPyObject<'a> + Send + 'static,
+    W: Future<Output = PyResult<T>> + Send + 'static,
 {
     static LOOP: PyOnceLock<Py<PyAny>> = PyOnceLock::new();
     let event_loop = LOOP.import(py, "asyncio", "get_running_loop")?.call0()?;
     let future = event_loop.call_method0(pyo3::intern!(py, "create_future"))?;
     let waiting = Waiting(Some((event_loop.unbind(), future.clone().unbind())));
-    let work = runtime().spawn(async move {
+    let _runtime = runtime().enter();
+    let work = start();
+    let work = tokio::spawn(async move {
         let value = work.await;
         waiting.answer(Box::new(|py| value?.into_py_any(py)));
     });
