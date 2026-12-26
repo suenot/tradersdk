@@ -13,9 +13,9 @@ const HEADER: &str =
 
 pub fn files(api: &Api) -> [File; 3] {
     [
-        ("bindings/csharp/src/TraderSdk/Types.cs", types(api)),
-        ("bindings/csharp/src/TraderSdk/Calls.cs", calls(api)),
-        ("bindings/csharp/Version.props", version(api)),
+        ("bindings/csharp/src/TraderSdk/Types.cs".into(), types(api)),
+        ("bindings/csharp/src/TraderSdk/Calls.cs".into(), calls(api)),
+        ("bindings/csharp/Version.props".into(), version(api)),
     ]
 }
 

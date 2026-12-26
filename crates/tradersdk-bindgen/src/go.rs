@@ -12,8 +12,8 @@ package tradersdk
 
 pub fn files(api: &Api) -> [File; 2] {
     [
-        ("bindings/go/types.go", types(api)),
-        ("bindings/go/calls.go", calls(api)),
+        ("bindings/go/types.go".into(), types(api)),
+        ("bindings/go/calls.go".into(), calls(api)),
     ]
 }
 

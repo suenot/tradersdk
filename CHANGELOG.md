@@ -8,6 +8,7 @@ All notable changes to TraderSDK. Format: [Keep a Changelog](https://keepachange
 - An npm package for Node.js and Bun with the same exchanges, calls and streams. Its types cover every field, and `import` and `require` both work. (#247)
 - A Go module with the same exchanges, calls and streams. It loads the C library when the program runs, so a build needs no C compiler. (#248)
 - A .NET package with the same exchanges, calls and streams: tasks, `await foreach` and `decimal`. It works with native AOT. (#249)
+- A Java package with the same exchanges, calls and streams: calls that wait, made for virtual threads, records and `BigDecimal`. It uses the Foreign Function API, so there is no JNI code. (#250)
 - A C library with one header, on which any other language can build. (#245)
 - `bindings/contract.json` describes every call, stream and type of the packages as JSON Schema. (#245)
 ### Changed

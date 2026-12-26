@@ -9,8 +9,8 @@ const HEADER: &str =
 
 pub fn files(api: &Api) -> [File; 2] {
     [
-        ("bindings/node/src/types.ts", types(api)),
-        ("bindings/node/src/calls.ts", calls(api)),
+        ("bindings/node/src/types.ts".into(), types(api)),
+        ("bindings/node/src/calls.ts".into(), calls(api)),
     ]
 }
 

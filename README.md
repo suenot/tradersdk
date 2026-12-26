@@ -361,6 +361,7 @@ The same exchanges, calls and streams, with the types of the language. The conne
 | JavaScript, TypeScript | [bindings/node](bindings/node): promises, `for await`, typed | Node.js 20+ or Bun |
 | Go | [bindings/go](bindings/go): `context.Context`, channels, no C compiler | Go 1.25+ |
 | C# | [bindings/csharp](bindings/csharp): `Task`, `await foreach`, `decimal`, native AOT | .NET 10+ |
+| Java | [bindings/java](bindings/java): virtual threads, `for` loops over events, `BigDecimal`, no JNI | Java 22+ |
 | C, and everything that can load a C library | [crates/tradersdk-ffi](crates/tradersdk-ffi): 13 functions and one header | |
 
 ```python
