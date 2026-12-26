@@ -60,9 +60,13 @@ fn annotation(kind: &Kind, sent: bool) -> String {
 /// The type of a field, and whether it can be left out.
 fn field(field: &Field, sent: bool, indent: &str) -> String {
     let left_out = sent && field.optional;
+    let mut doc = field.doc.clone();
+    if let (true, Some(default)) = (left_out, field.shown_default()) {
+        doc += &format!(" Default: {default}.");
+    }
     format!(
         "{}{indent}{}{}: {}{}{};\n",
-        about(&field.doc, indent),
+        about(&doc, indent),
         field.name,
         if left_out { "?" } else { "" },
         annotation(&field.kind, sent),

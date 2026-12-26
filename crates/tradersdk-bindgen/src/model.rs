@@ -102,6 +102,15 @@ pub struct Stream {
     pub event: String,
 }
 
+impl Field {
+    /// What a comment should say about leaving it out. That a flag is off then goes
+    /// without saying.
+    pub fn shown_default(&self) -> Option<String> {
+        let default = self.default.as_ref()?;
+        (*default != Value::Bool(false)).then(|| default.to_string())
+    }
+}
+
 /// The parameters that must be given, then the ones that can be left out.
 pub fn split(params: &[Field]) -> (Vec<&Field>, Vec<&Field>) {
     params.iter().partition(|field| !field.optional)

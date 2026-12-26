@@ -9,7 +9,7 @@ tradersdk-bindings                       every call and stream, JSON in and out
         |                  |                |
 tradersdk-python   tradersdk-node   tradersdk-ffi         native modules, C library
         |                  |                |
-bindings/python    bindings/node    any other language    types, calls and errors
+bindings/python    bindings/node    bindings/go           types, calls and errors
 ```
 
 ## What is written by hand and what is not
@@ -61,10 +61,12 @@ every language use it, so they all see the same answers. No real exchange is con
 | `tradersdk-ffi` | `cargo test -p tradersdk-ffi` and `./scripts/test_c.sh` |
 | Python | `pip install ./bindings/python mypy` and `./scripts/test_python.sh` |
 | JavaScript, TypeScript | `bun install && bun run build:native --dev` in `bindings/node` and `./scripts/test_node.sh` |
+| Go | `./scripts/test_go.sh` |
 
 ## A new language
 
-1. Start from the C library, unless the language has a better way to call Rust.
+1. Start from the C library, unless the language has a better way to call Rust. The Go
+   module shows how: one callback for all calls, and a number for each call under way.
 2. Add a file to `crates/tradersdk-bindgen/src` that writes the types and calls, and list
    it in `main.rs`.
 3. Write the layer that waits, cancels, closes and turns errors into those of the language.

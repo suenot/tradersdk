@@ -98,6 +98,27 @@ jobs:
       - name: Test on the mock exchange
         run: ./scripts/test_node.sh
 
+  go:
+    name: Go ${{ matrix.go }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest and the newest version that the module works with.
+        go: ["1.25", "stable"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: go
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+          cache-dependency-path: bindings/go/go.sum
+      - name: Test on the mock exchange
+        run: ./scripts/test_go.sh
+
   minimal-features:
     name: single-exchange build
     runs-on: ubuntu-latest

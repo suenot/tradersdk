@@ -46,33 +46,33 @@ export interface ExchangeOptions {
 }
 
 export interface OrderBookOptions {
-  /** Levels on each side. */
+  /** Levels on each side. Default: 50. */
   depth?: number | undefined;
 }
 
 export interface CandlesOptions {
   /** Start of the first candle. Without it the last ones are returned. */
   since_us?: number | null | undefined;
-  /** Most candles to return. */
+  /** Most candles to return. Default: 100. */
   limit?: number | undefined;
 }
 
 export interface PublicTradesOptions {
-  /** Most trades to return. */
+  /** Most trades to return. Default: 100. */
   limit?: number | undefined;
 }
 
 export interface FundingHistoryOptions {
   /** The first entries from this time on. Without it the newest ones. */
   since_us?: number | null | undefined;
-  /** Most entries to return. */
+  /** Most entries to return. Default: 100. */
   limit?: number | undefined;
 }
 
 export interface OpenInterestHistoryOptions {
   /** The first entries from this time on. Without it the newest ones. */
   since_us?: number | null | undefined;
-  /** Most entries to return. */
+  /** Most entries to return. Default: 100. */
   limit?: number | undefined;
 }
 
@@ -121,7 +121,7 @@ export interface OrderHistoryOptions {
   symbol?: string | null | undefined;
   /** The first entries from this time on. Without it the newest ones. */
   since_us?: number | null | undefined;
-  /** Most entries to return. */
+  /** Most entries to return. Default: 100. */
   limit?: number | undefined;
 }
 
@@ -130,7 +130,7 @@ export interface FillsOptions {
   symbol?: string | null | undefined;
   /** The first entries from this time on. Without it the newest ones. */
   since_us?: number | null | undefined;
-  /** Most entries to return. */
+  /** Most entries to return. Default: 100. */
   limit?: number | undefined;
 }
 
@@ -140,18 +140,18 @@ export interface ClosePositionOptions {
 }
 
 export interface AccountEventsOptions {
-  /** Events that wait for a slow reader. */
+  /** Events that wait for a slow reader. Default: 1024. */
   buffer?: number | undefined;
 }
 
 export interface MarketEventsOptions {
-  /** Send trades. */
+  /** Send trades. Default: true. */
   trades?: boolean | undefined;
-  /** Send the order book: a snapshot, then changes. */
+  /** Send the order book: a snapshot, then changes. Default: true. */
   book?: boolean | undefined;
   /** Levels of the book. The nearest depth the exchange has is taken. */
   book_depth?: number | null | undefined;
-  /** Events that wait for a slow reader. */
+  /** Events that wait for a slow reader. Default: 1024. */
   buffer?: number | undefined;
 }
 
@@ -216,7 +216,7 @@ export class Exchange extends Connection {
   /**
    * The best levels of the order book.
    *
-   * @param symbol Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+   * @param symbol `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
    */
   orderBook(symbol: string, options: OrderBookOptions = {}): Promise<OrderBook> {
     return this._call("order_book", { ...options, symbol });
@@ -225,7 +225,7 @@ export class Exchange extends Connection {
   /**
    * Candles, oldest first.
    *
-   * @param symbol Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+   * @param symbol `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
    * @param interval Length of a candle.
    */
   candles(symbol: string, interval: Interval, options: CandlesOptions = {}): Promise<Candle[]> {
@@ -235,7 +235,7 @@ export class Exchange extends Connection {
   /**
    * Last trades, oldest first.
    *
-   * @param symbol Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+   * @param symbol `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
    */
   publicTrades(symbol: string, options: PublicTradesOptions = {}): Promise<PublicTrade[]> {
     return this._call("public_trades", { ...options, symbol });
@@ -253,7 +253,7 @@ export class Exchange extends Connection {
   /**
    * Past funding payments, oldest first.
    *
-   * @param symbol Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+   * @param symbol `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
    */
   fundingHistory(symbol: string, options: FundingHistoryOptions = {}): Promise<FundingRate[]> {
     return this._call("funding_history", { ...options, symbol });
@@ -271,7 +271,7 @@ export class Exchange extends Connection {
   /**
    * Past open interest, oldest first.
    *
-   * @param symbol Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+   * @param symbol `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
    * @param interval Time between two entries.
    */
   openInterestHistory(
@@ -298,7 +298,7 @@ export class Exchange extends Connection {
    * Where the order rules list the contract under `leverage`, the exchange may keep no
    * such setting: it is then remembered for the next orders of this client only.
    *
-   * @param symbol Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+   * @param symbol `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
    * @param leverage Leverage.
    */
   setLeverage(symbol: string, leverage: number): Promise<void> {
@@ -308,7 +308,7 @@ export class Exchange extends Connection {
   /**
    * Set cross or isolated margin. No error when it is already set.
    *
-   * @param symbol Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+   * @param symbol `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
    * @param marginMode Cross or isolated.
    */
   setMarginMode(symbol: string, marginMode: MarginMode): Promise<void> {
@@ -329,7 +329,7 @@ export class Exchange extends Connection {
    * Change the position mode, for this symbol or for the whole account where the
    * exchange has one mode. No error when it is already set.
    *
-   * @param symbol Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+   * @param symbol `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
    * @param positionMode One position per symbol, or a long and a short.
    */
   setPositionMode(symbol: string, positionMode: PositionMode): Promise<void> {
@@ -380,7 +380,7 @@ export class Exchange extends Connection {
    * Use the ids of the answer from now on: some exchanges replace the order with a new
    * one.
    *
-   * @param symbol Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+   * @param symbol `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
    */
   editOrder(symbol: string, options: EditOrderOptions = {}): Promise<EditAck> {
     return this._call("edit_order", { ...options, symbol });
@@ -389,7 +389,7 @@ export class Exchange extends Connection {
   /**
    * Cancel an order. The error `order_not_found` when it is not open.
    *
-   * @param symbol Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+   * @param symbol `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
    */
   cancelOrder(symbol: string, options: CancelOrderOptions = {}): Promise<void> {
     return this._call("cancel_order", { ...options, symbol });
@@ -403,7 +403,7 @@ export class Exchange extends Connection {
   /**
    * State of an order.
    *
-   * @param symbol Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+   * @param symbol `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
    */
   order(symbol: string, options: OrderOptions = {}): Promise<Order> {
     return this._call("order", { ...options, symbol });
@@ -430,7 +430,7 @@ export class Exchange extends Connection {
    *
    * The error `position_not_found` when there is nothing to close.
    *
-   * @param symbol Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
+   * @param symbol `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.
    */
   closePosition(symbol: string, options: ClosePositionOptions = {}): Promise<ClosedPosition[]> {
     return this._call("close_position", { ...options, symbol });
