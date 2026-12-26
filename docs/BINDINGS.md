@@ -69,6 +69,41 @@ every language use it, so they all see the same answers. No real exchange is con
 | C# | `./scripts/test_csharp.sh` |
 | Java | `./scripts/test_java.sh` |
 
+## Build from the repository
+
+A release has files for Linux with glibc 2.28 or newer (x86-64, arm64), macOS 11 or newer
+and Windows (x86-64). Everywhere else, Alpine Linux included, [Rust](https://rustup.rs)
+builds the native part:
+
+```bash
+git clone https://github.com/suenot/tradersdk && cd tradersdk
+cargo build --release -p tradersdk-ffi     # Go, C#, Java and C: target/release
+export TRADERSDK_LIBRARY="$PWD/target/release/libtradersdk.so"
+
+pip install ./bindings/python              # Python
+cd bindings/node && bun install && bun run build:native && bun run build    # Node.js, Bun
+```
+
+C# then takes `bindings/csharp/src/TraderSdk` as a project reference, Java the result of
+`mvn -f bindings/java/pom.xml install -DskipTests`, and Node.js the folder
+`bindings/node`.
+
+## A release
+
+`scripts/version.sh 1.2.3` sets the version everywhere. The tag `v1.2.3` starts
+`.github/workflows/release.yml`:
+
+1. `scripts/licenses.sh` collects the licenses of the Rust libraries in the packages.
+2. `scripts/build_native.sh` builds the native part and the Python wheel on each platform.
+3. `scripts/package.sh` puts the libraries into the npm, NuGet, Java and C packages.
+4. `scripts/test_packages.sh` installs every package in an empty folder on each platform,
+   without Rust, and trades on the mock exchange.
+5. The files go to the GitHub release with their checksums and a signed statement of the
+   build, which `gh attestation verify FILE --repo suenot/tradersdk` checks. The Go module
+   gets its tag `bindings/go/v1.2.3`.
+
+A pull request that touches these scripts runs steps 1 to 4.
+
 ## A new language
 
 1. Start from the C library, unless the language has a better way to call Rust. The Go
@@ -77,5 +112,6 @@ every language use it, so they all see the same answers. No real exchange is con
    it in `main.rs`.
 3. Write the layer that waits, cancels, closes and turns errors into those of the language.
 4. Test it on the mock exchange with the same cases as `bindings/python/tests`.
-5. Add an example, a README, a row to the tables here and in the main README, and a job to
-   `.github/workflows/ci.yml`.
+5. Add an example, a README, a row to the tables here and in the main README, a job to
+   `.github/workflows/ci.yml`, and the package to `scripts/package.sh` and
+   `scripts/test_packages.sh`.

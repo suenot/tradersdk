@@ -18,14 +18,11 @@ try (var exchange = new Exchange(ExchangeName.BYBIT, MarketType.SWAP)) {
 
 ## Install
 
-There is no release of this package yet. Build the library from the repository with Rust, and tell your program where it is:
+The package is not on Maven Central yet. Take it from the release:
 
 ```bash
-git clone https://github.com/suenot/tradersdk
-cd tradersdk
-cargo build --release -p tradersdk-ffi
-export TRADERSDK_LIBRARY="$PWD/target/release/libtradersdk.so"   # .dylib on macOS
-mvn -f bindings/java/pom.xml install -DskipTests
+curl -LO https://github.com/suenot/tradersdk/releases/download/v0.13.0/tradersdk-0.13.0.jar
+mvn install:install-file -Dfile=tradersdk-0.13.0.jar
 ```
 
 In your own project:
@@ -40,7 +37,7 @@ In your own project:
 
 Java warns when a program loads a native library. Allow it when you start yours: `--enable-native-access=ALL-UNNAMED`, or `--enable-native-access=com.tradersdk` when your program is a module.
 
-Without `TRADERSDK_LIBRARY` the library is looked for in `java.library.path`. The library and the package must have the same version; another one is refused.
+The library is inside, for Linux with glibc 2.28 or newer (x86-64, arm64), macOS 11 or newer and Windows (x86-64). For another platform [build it from the repository](https://github.com/suenot/tradersdk/blob/main/docs/BINDINGS.md#build-from-the-repository). `TRADERSDK_LIBRARY` then names the file. The library and the package must have the same version; another one is refused.
 
 It needs Java 22 or newer.
 
@@ -99,7 +96,7 @@ try {
 
 ## Work on it
 
-Most classes are written by `cargo run -p tradersdk-bindgen`; their first line says so. [docs/BINDINGS.md](../../docs/BINDINGS.md) explains how. The tests run on a mock exchange and need Maven:
+Most classes are written by `cargo run -p tradersdk-bindgen`; their first line says so. [docs/BINDINGS.md](https://github.com/suenot/tradersdk/blob/main/docs/BINDINGS.md) explains how. The tests run on a mock exchange and need Maven:
 
 ```bash
 ./scripts/test_java.sh

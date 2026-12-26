@@ -1,0 +1,12 @@
+# Licenses that the Rust libraries inside the packages may have. A library with
+# another one stops the release, so that a person looks at it.
+accepted = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "Unicode-3.0",
+]
+ignore-build-dependencies = true
+ignore-dev-dependencies = true

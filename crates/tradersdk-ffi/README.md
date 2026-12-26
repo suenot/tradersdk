@@ -4,10 +4,15 @@ One library file and one header give C, and every language that can load a C lib
 24 exchanges of [tradersdk](https://github.com/suenot/tradersdk).
 
 ```bash
-cargo build --release -p tradersdk-ffi
-# target/release/libtradersdk.so, .dylib or .dll, and the static library
-# crates/tradersdk-ffi/include/tradersdk.h
+curl -L https://github.com/suenot/tradersdk/releases/download/v0.13.0/tradersdk-c-0.13.0-linux-x64.tar.gz | tar -xz
+cd tradersdk-c-0.13.0-linux-x64
+cc -I include your_program.c -L lib -ltradersdk -Wl,-rpath,"$PWD/lib"
 ```
+
+The archives of a [release](https://github.com/suenot/tradersdk/releases) are for
+`linux-x64`, `linux-arm64` (glibc 2.28 or newer), `osx-arm64`, `osx-x64` (macOS 11 or
+newer) and `win-x64`. To build the library yourself, with a static one beside it, run
+`cargo build --release -p tradersdk-ffi`.
 
 ```c
 #include "tradersdk.h"
@@ -24,12 +29,12 @@ if (tradersdk_open("{\"name\":\"bybit\",\"market_type\":\"swap\"}", &client, &an
 }
 ```
 
-[tests/trade.c](tests/trade.c) is a whole program: it reads a price, places an order and
+[tests/trade.c](https://github.com/suenot/tradersdk/blob/main/crates/tradersdk-ffi/tests/trade.c) is a whole program: it reads a price, places an order and
 sees it filled on the stream of the account.
 
 - **Calls** take their parameters as a JSON object and answer in JSON.
-  [bindings/contract.json](../../bindings/contract.json) lists every call and stream with
-  its parameters, answers and types as JSON Schema.
+  [contract.json](https://github.com/suenot/tradersdk/blob/main/bindings/contract.json) lists every call and stream with its
+  parameters, answers and types as JSON Schema.
 - **Amounts** are text in answers, because a JSON number loses digits in most languages.
 - **Errors** are JSON too: `kind` says what went wrong and `retryable` whether the same
   call can work again.
@@ -44,4 +49,5 @@ sees it filled on the stream of the account.
 - **An order under way cannot be cancelled** with `tradersdk_cancel`: it still reaches the
   exchange, and you get its answer.
 
-Python, JavaScript and Go have a ready package in [bindings](../../bindings).
+Python, JavaScript, Go, C# and Java have a
+[ready package](https://github.com/suenot/tradersdk#other-languages).

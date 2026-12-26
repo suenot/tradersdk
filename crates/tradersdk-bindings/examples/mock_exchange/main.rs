@@ -1,39 +1,39 @@
-//! A mock exchange for the tests of the packages in other languages.
+//! A mock exchange for the tests of the packages in other languages:
 //!
-//! It prints one line of JSON, `{"http_host": "..", "ws_host": ".."}`, and works
-//! until its input is closed. Send it a line to change what it does:
+//! ```text
+//! mock_exchange COMMAND [ARGUMENT...]
+//! ```
 //!
-//! - `disconnect`: close the WebSocket connections;
-//! - `requests`: print the HTTP requests so far, as one line of JSON.
+//! It runs the command with its addresses in `MOCK_HTTP_HOST` and `MOCK_WS_HOST` and
+//! ends with the exit code of the command.
 
 mod exchange;
 
 use exchange::MockExchange;
-use serde_json::{json, Value};
-use tokio::io::{AsyncBufReadExt, BufReader};
+use std::process::{exit, Command};
 
 #[tokio::main]
-async fn main() -> std::io::Result<()> {
+async fn main() {
+    let mut arguments = std::env::args_os().skip(1);
+    let Some(program) = arguments.next() else {
+        eprintln!("usage: mock_exchange COMMAND [ARGUMENT...]");
+        exit(2);
+    };
     let exchange = MockExchange::start().await;
-    println!(
-        "{}",
-        json!({"http_host": exchange.http.url(), "ws_host": exchange.ws.url()})
-    );
-    let mut lines = BufReader::new(tokio::io::stdin()).lines();
-    while let Some(line) = lines.next_line().await? {
-        match line.trim() {
-            "disconnect" => exchange.ws.disconnect(),
-            "requests" => {
-                let requests: Vec<Value> = exchange
-                    .http
-                    .requests()
-                    .iter()
-                    .map(|request| json!({"method": request.method, "path": request.path}))
-                    .collect();
-                println!("{}", json!(requests));
-            }
-            other => eprintln!("mock_exchange does not know {other:?}"),
+    let mut command = Command::new(&program);
+    command
+        .args(arguments)
+        .env("MOCK_HTTP_HOST", exchange.http.url())
+        .env("MOCK_WS_HOST", exchange.ws.url());
+    let ended = tokio::task::spawn_blocking(move || command.status())
+        .await
+        .expect("the thread that waits for the command");
+    match ended {
+        // There is no code when a signal ended the command.
+        Ok(status) => exit(status.code().unwrap_or(1)),
+        Err(error) => {
+            eprintln!("cannot run {}: {error}", program.to_string_lossy());
+            exit(127);
         }
     }
-    Ok(())
 }

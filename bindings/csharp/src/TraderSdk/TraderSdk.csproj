@@ -14,5 +14,10 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <!-- scripts/package.sh has these files. Without them the package is one without a library. -->
+    <None Include="../../../../native/licenses/ffi.txt" Condition="Exists('../../../../native/licenses/ffi.txt')"
+          Pack="true" PackagePath="/LICENSE-THIRD-PARTY.txt" />
+    <None Include="../../../../native/**/libtradersdk.*;../../../../native/**/tradersdk.dll"
+          Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

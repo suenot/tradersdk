@@ -22,21 +22,18 @@ fmt.Println(ticker.Last)
 
 ## Install
 
-There is no release of this module yet. Build the library from the repository with Rust, and tell your program where it is:
-
 ```bash
-git clone https://github.com/suenot/tradersdk
-cd tradersdk
-cargo build --release -p tradersdk-ffi
-export TRADERSDK_LIBRARY="$PWD/target/release/libtradersdk.so"   # .dylib on macOS
+go get github.com/suenot/tradersdk/bindings/go@v0.13.0
 ```
 
-In your own module:
+The module needs the library of the same version. Download it from the [release](https://github.com/suenot/tradersdk/releases/tag/v0.13.0) and tell your program where it is:
 
 ```bash
-go mod edit -replace github.com/suenot/tradersdk/bindings/go=/path/to/tradersdk/bindings/go
-go get github.com/suenot/tradersdk/bindings/go
+curl -L https://github.com/suenot/tradersdk/releases/download/v0.13.0/tradersdk-c-0.13.0-linux-x64.tar.gz | tar -xz
+export TRADERSDK_LIBRARY="$PWD/tradersdk-c-0.13.0-linux-x64/lib/libtradersdk.so"
 ```
+
+There are archives for `linux-x64`, `linux-arm64` (glibc 2.28 or newer), `osx-arm64`, `osx-x64` (macOS 11 or newer) and `win-x64`. For another platform [build it from the repository](https://github.com/suenot/tradersdk/blob/main/docs/BINDINGS.md#build-from-the-repository).
 
 Without `TRADERSDK_LIBRARY` the library is looked for next to the program, then where the system keeps libraries. `tradersdk.Load` takes a path. The library and the module must have the same version; another one is refused.
 
@@ -113,7 +110,7 @@ if errors.As(err, &failure) && failure.Kind == tradersdk.ErrorKindOutcomeUnknown
 
 ## Work on it
 
-`types.go` and `calls.go` are written by `cargo run -p tradersdk-bindgen`. [docs/BINDINGS.md](../../docs/BINDINGS.md) explains how. The tests run on a mock exchange:
+`types.go` and `calls.go` are written by `cargo run -p tradersdk-bindgen`. [docs/BINDINGS.md](https://github.com/suenot/tradersdk/blob/main/docs/BINDINGS.md) explains how. The tests run on a mock exchange:
 
 ```bash
 ./scripts/test_go.sh
