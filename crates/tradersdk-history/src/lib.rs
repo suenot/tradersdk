@@ -13,8 +13,8 @@
 //! | `binance_spot` | BASEUSDT | about 2 years |
 //! | `okx_spot` | BASE-USDT | 3 months |
 //! | `okx_swap` | BASE-USDT-SWAP | 3 months, qty in coins (contracts x ctVal) |
-//! | `bitget_spot` | BASEUSDT | 90 days |
-//! | `bitget_futures` | BASEUSDT USDT-FUTURES | 90 days |
+//! | `bitget_spot` | BASEUSDT | 89 days |
+//! | `bitget_futures` | BASEUSDT USDT-FUTURES | 89 days |
 //! | `gate_spot` | BASE_USDT | 29 days |
 //! | `gate_futures` | BASE_USDT, USDT-margined | 179 days, qty in coins (contracts x quanto_multiplier) |
 //! | `kraken_spot` | BASEUSD, BASEUSDT | full history |
