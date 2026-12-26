@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="examples/Trade/Trade.csproj" />
+  <Project Path="src/TraderSdk/TraderSdk.csproj" />
+  <Project Path="tests/Exit/Exit.csproj" />
+  <Project Path="tests/TraderSdk.Tests/TraderSdk.Tests.csproj" />
+</Solution>

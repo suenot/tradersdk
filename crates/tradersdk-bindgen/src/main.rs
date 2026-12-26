@@ -4,6 +4,7 @@
 //!     cargo run -p tradersdk-bindgen             # write the files
 //!     cargo run -p tradersdk-bindgen -- --check  # fail when one is out of date
 
+mod csharp;
 mod go;
 mod model;
 mod python;
@@ -27,6 +28,7 @@ fn files() -> Result<Vec<File>> {
     files.extend(python::files(&api));
     files.extend(typescript::files(&api));
     files.extend(go::files(&api));
+    files.extend(csharp::files(&api));
     Ok(files)
 }
 

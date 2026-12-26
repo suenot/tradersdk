@@ -10,6 +10,7 @@ tradersdk-bindings                       every call and stream, JSON in and out
 tradersdk-python   tradersdk-node   tradersdk-ffi         native modules, C library
         |                  |                |
 bindings/python    bindings/node    bindings/go           types, calls and errors
+                                    bindings/csharp
 ```
 
 ## What is written by hand and what is not
@@ -64,6 +65,7 @@ every language use it, so they all see the same answers. No real exchange is con
 | Python | `pip install ./bindings/python mypy` and `./scripts/test_python.sh` |
 | JavaScript, TypeScript | `bun install && bun run build:native --dev` in `bindings/node` and `./scripts/test_node.sh` |
 | Go | `./scripts/test_go.sh` |
+| C# | `./scripts/test_csharp.sh` |
 
 ## A new language
 
