@@ -40,3 +40,7 @@ node_modules/
 *.node
 /bindings/node/dist/
 /bindings/node/build/
+
+# .NET
+/bindings/csharp/**/bin/
+/bindings/csharp/**/obj/

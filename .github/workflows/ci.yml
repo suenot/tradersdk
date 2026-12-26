@@ -119,6 +119,21 @@ jobs:
       - name: Test on the mock exchange
         run: ./scripts/test_go.sh
 
+  csharp:
+    name: C#
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: csharp
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Test on the mock exchange
+        run: ./scripts/test_csharp.sh
+
   minimal-features:
     name: single-exchange build
     runs-on: ubuntu-latest
