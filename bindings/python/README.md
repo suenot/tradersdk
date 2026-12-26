@@ -18,12 +18,13 @@ asyncio.run(main())
 
 ## Install
 
-Python 3.9 or later. Until the package is on PyPI, build it from the repository, which
-needs [Rust](https://rustup.rs):
+Python 3.9 or later. The package is not on PyPI yet. Take it from the release:
 
 ```bash
-pip install "git+https://github.com/suenot/tradersdk#subdirectory=bindings/python"
+pip install tradersdk==0.13.0 --no-index --find-links https://github.com/suenot/tradersdk/releases/expanded_assets/v0.13.0
 ```
+
+There are wheels for Linux with glibc 2.28 or newer (x86-64, arm64), macOS 11 or newer and Windows (x86-64). For another platform [build it from the repository](https://github.com/suenot/tradersdk/blob/main/docs/BINDINGS.md#build-from-the-repository).
 
 ## Place an order
 

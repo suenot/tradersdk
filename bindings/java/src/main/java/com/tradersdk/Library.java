@@ -4,6 +4,8 @@ import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;
@@ -13,7 +15,10 @@ import java.lang.foreign.SymbolLookup;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -26,6 +31,7 @@ final class Library {
     private static final int CANCELLED = 4;
 
     private static final String NAME = "tradersdk";
+    private static final String FOLDER = "tradersdk-java-";
 
     private static Library loaded;
 
@@ -78,13 +84,71 @@ final class Library {
         return loaded;
     }
 
-    private static SymbolLookup find() {
+    private static SymbolLookup find() throws IOException {
         var file = System.getenv("TRADERSDK_LIBRARY");
         if (file != null && !file.isEmpty()) {
             return SymbolLookup.libraryLookup(Path.of(file), Arena.global());
         }
+        var packed = "native/" + platform() + "/" + System.mapLibraryName(NAME);
+        try (var library = Library.class.getResourceAsStream(packed)) {
+            if (library != null) {
+                return unpack(library);
+            }
+        }
         System.loadLibrary(NAME);
         return SymbolLookup.loaderLookup();
+    }
+
+    /** The name of this platform in the jar of a release. */
+    private static String platform() {
+        var system = System.getProperty("os.name");
+        var processor = System.getProperty("os.arch");
+        return (system.startsWith("Mac") ? "osx" : system.startsWith("Windows") ? "win" : "linux")
+                + "-"
+                + switch (processor) {
+                    case "amd64", "x86_64" -> "x64";
+                    case "aarch64" -> "arm64";
+                    default -> processor;
+                };
+    }
+
+    /** Loads the library of the jar. The system loads only from a file, so it becomes one. */
+    private static SymbolLookup unpack(InputStream library) throws IOException {
+        // Only this user can write to the new folder.
+        var folder = Files.createTempDirectory(FOLDER);
+        try {
+            var file = folder.resolve(System.mapLibraryName(NAME));
+            Files.copy(library, file);
+            return SymbolLookup.libraryLookup(file, Arena.global());
+        } finally {
+            // A loaded library needs its file no more. Only Windows keeps it until the program
+            // ends, so there the next program deletes it.
+            if (!delete(folder)) {
+                deleteOld(folder.getParent());
+            }
+        }
+    }
+
+    private static boolean delete(Path folder) {
+        try {
+            Files.deleteIfExists(folder.resolve(System.mapLibraryName(NAME)));
+            Files.delete(folder);
+            return true;
+        } catch (IOException inUse) {
+            return false;
+        }
+    }
+
+    private static void deleteOld(Path temporary) throws IOException {
+        // A younger one can belong to a program that is loading it now.
+        var old = Instant.now().minus(Duration.ofHours(1));
+        try (var folders = Files.newDirectoryStream(temporary, FOLDER + "*")) {
+            for (var folder : folders) {
+                if (Files.getLastModifiedTime(folder).toInstant().isBefore(old)) {
+                    delete(folder);
+                }
+            }
+        }
     }
 
     private MethodHandle function(String name, MemoryLayout result, MemoryLayout... arguments) {

@@ -34,7 +34,8 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "native"
+    "native",
+    "LICENSE-THIRD-PARTY.txt"
   ],
   "scripts": {
     "build": "tsc",

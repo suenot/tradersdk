@@ -10,6 +10,7 @@ All notable changes to TraderSDK. Format: [Keep a Changelog](https://keepachange
 - A .NET package with the same exchanges, calls and streams: tasks, `await foreach` and `decimal`. It works with native AOT. (#249)
 - A Java package with the same exchanges, calls and streams: calls that wait, made for virtual threads, records and `BigDecimal`. It uses the Foreign Function API, so there is no JNI code. (#250)
 - A C library with one header, on which any other language can build. (#245)
+- Every release has ready files of these packages for Linux, macOS and Windows, so an install needs no Rust. Each is checked by a trade on a mock exchange before it is published, and `gh attestation verify` shows that it was built from this repository. (#251)
 - `bindings/contract.json` describes every call, stream and type of the packages as JSON Schema. (#245)
 ### Changed
 - `scripts/generate_types.sh` writes the JSON schemas and the types of the language packages. Before, it wrote Pydantic models into a folder next to the repository. (#246)

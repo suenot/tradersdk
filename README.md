@@ -353,7 +353,7 @@ curl -H "Authorization: Bearer $TRADERSDK_API_TOKEN" http://127.0.0.1:8085/api/v
 
 ## Other languages
 
-The same exchanges, calls and streams, with the types of the language. The connections, signatures and order checks stay in Rust, so a fix in an adapter reaches every language with the next version.
+The same exchanges, calls and streams, with the types of the language. The connections, signatures and order checks stay in Rust, so a fix in an adapter reaches every language with the next version. A [release](https://github.com/suenot/tradersdk/releases) has the packages ready for Linux, macOS and Windows: an install needs no Rust.
 
 | Language | Package | Needs |
 |---|---|---|

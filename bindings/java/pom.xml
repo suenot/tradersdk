@@ -44,6 +44,31 @@
   </dependencies>
 
   <build>
+    <resources>
+      <!-- The library for each platform. scripts/build_native.sh writes it there. -->
+      <resource>
+        <directory>../../native</directory>
+        <includes>
+          <include>*/libtradersdk.*</include>
+          <include>*/tradersdk.dll</include>
+        </includes>
+        <targetPath>com/tradersdk/native</targetPath>
+      </resource>
+      <resource>
+        <directory>../../native/licenses</directory>
+        <includes>
+          <include>ffi.txt</include>
+        </includes>
+        <targetPath>META-INF/licenses</targetPath>
+      </resource>
+      <resource>
+        <directory>../..</directory>
+        <includes>
+          <include>LICENSE</include>
+        </includes>
+        <targetPath>META-INF</targetPath>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
         <artifactId>maven-compiler-plugin</artifactId>

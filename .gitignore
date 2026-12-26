@@ -41,6 +41,12 @@ node_modules/
 /bindings/node/dist/
 /bindings/node/build/
 
+# Release files: scripts/build_native.sh, scripts/package.sh
+/native/
+/dist/
+/bindings/node/LICENSE*
+/bindings/python/LICENSE*
+
 # .NET
 /bindings/csharp/**/bin/
 /bindings/csharp/**/obj/

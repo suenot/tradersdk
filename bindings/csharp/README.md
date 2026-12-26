@@ -17,22 +17,16 @@ Console.WriteLine(ticker.Last);
 
 ## Install
 
-There is no release of this package yet. Build the library from the repository with Rust, and tell your program where it is:
+The package is not on NuGet yet. Take it from the release and keep it in a folder of your project:
 
 ```bash
-git clone https://github.com/suenot/tradersdk
-cd tradersdk
-cargo build --release -p tradersdk-ffi
-export TRADERSDK_LIBRARY="$PWD/target/release/libtradersdk.so"   # .dylib on macOS
+mkdir packages
+curl -L -o packages/TraderSdk.0.13.0.nupkg https://github.com/suenot/tradersdk/releases/download/v0.13.0/TraderSdk.0.13.0.nupkg
+dotnet nuget add source "$PWD/packages" --name tradersdk
+dotnet add package TraderSdk --version 0.13.0 --source "$PWD/packages"
 ```
 
-In your own project:
-
-```bash
-dotnet add reference /path/to/tradersdk/bindings/csharp/src/TraderSdk/TraderSdk.csproj
-```
-
-Without `TRADERSDK_LIBRARY` the library is looked for next to the program, then where the system keeps libraries. The library and the package must have the same version; another one is refused.
+The library is inside, for Linux with glibc 2.28 or newer (x86-64, arm64), macOS 11 or newer and Windows (x86-64). For another platform [build it from the repository](https://github.com/suenot/tradersdk/blob/main/docs/BINDINGS.md#build-from-the-repository). `TRADERSDK_LIBRARY` then names the file. The library and the package must have the same version; another one is refused.
 
 It needs .NET 10 or newer.
 
@@ -98,7 +92,7 @@ catch (ExchangeException error) when (error.Kind == ErrorKind.OutcomeUnknown)
 
 ## Work on it
 
-`Types.cs`, `Calls.cs` and `Version.props` are written by `cargo run -p tradersdk-bindgen`. [docs/BINDINGS.md](../../docs/BINDINGS.md) explains how. The tests run on a mock exchange:
+`Types.cs`, `Calls.cs` and `Version.props` are written by `cargo run -p tradersdk-bindgen`. [docs/BINDINGS.md](https://github.com/suenot/tradersdk/blob/main/docs/BINDINGS.md) explains how. The tests run on a mock exchange:
 
 ```bash
 ./scripts/test_csharp.sh
