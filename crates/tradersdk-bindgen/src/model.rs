@@ -48,6 +48,7 @@ pub struct Variant {
 }
 
 /// A field of a record or a parameter of a call.
+#[derive(Clone)]
 pub struct Field {
     pub name: String,
     pub doc: String,

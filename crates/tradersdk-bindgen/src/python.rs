@@ -11,9 +11,9 @@ const HEADER: &str =
 
 pub fn files(api: &Api) -> [File; 3] {
     [
-        ("bindings/python/tradersdk/_types.py", types(api)),
-        ("bindings/python/tradersdk/_read.py", readers(api)),
-        ("bindings/python/tradersdk/_calls.py", calls(api)),
+        ("bindings/python/tradersdk/_types.py".into(), types(api)),
+        ("bindings/python/tradersdk/_read.py".into(), readers(api)),
+        ("bindings/python/tradersdk/_calls.py".into(), calls(api)),
     ]
 }
 

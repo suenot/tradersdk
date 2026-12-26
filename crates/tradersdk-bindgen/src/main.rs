@@ -6,6 +6,7 @@
 
 mod csharp;
 mod go;
+mod java;
 mod model;
 mod python;
 mod text;
@@ -16,20 +17,38 @@ use model::Api;
 use std::path::Path;
 
 /// Path from the root of the repository, and content.
-type File = (&'static str, String);
+type File = (String, String);
 
 fn files() -> Result<Vec<File>> {
     let contract = tradersdk_bindings::contract::contract();
     let api = Api::read(&contract)?;
     let mut files = vec![(
-        "bindings/contract.json",
+        "bindings/contract.json".into(),
         serde_json::to_string_pretty(&contract)? + "\n",
     )];
     files.extend(python::files(&api));
     files.extend(typescript::files(&api));
     files.extend(go::files(&api));
     files.extend(csharp::files(&api));
+    files.extend(java::files(&api));
     Ok(files)
+}
+
+/// Java has a file for each type. These are of types that the library no longer has.
+fn left(root: &Path, files: &[File]) -> Result<Vec<String>> {
+    let mut left = Vec::new();
+    let Ok(folder) = std::fs::read_dir(root.join(java::FOLDER)) else {
+        return Ok(left);
+    };
+    for entry in folder {
+        let entry = entry?;
+        let name = format!("{}/{}", java::FOLDER, entry.file_name().to_string_lossy());
+        let written = std::fs::read_to_string(entry.path())?.starts_with(java::FIRST_LINE);
+        if written && !files.iter().any(|(known, _)| *known == name) {
+            left.push(name);
+        }
+    }
+    Ok(left)
 }
 
 fn main() -> Result<()> {
@@ -39,21 +58,28 @@ fn main() -> Result<()> {
         Some(other) => bail!("unknown argument {other}: the only one is --check"),
     };
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let mut stale = Vec::new();
-    for (name, content) in files()? {
-        let path = root.join(name);
+    let files = files()?;
+    let mut stale = left(&root, &files)?;
+    if !check {
+        for name in &stale {
+            std::fs::remove_file(root.join(name))?;
+            println!("removed {name}");
+        }
+    }
+    for (name, content) in files {
+        let path = root.join(&name);
         // Git may have changed the line ends.
         let present = std::fs::read_to_string(&path).map(|text| text.replace("\r\n", "\n"));
         if present.is_ok_and(|present| present == content) {
             continue;
         }
-        stale.push(name);
         if !check {
             let folder = path.parent().context("a file is in a folder")?;
             std::fs::create_dir_all(folder)?;
             std::fs::write(&path, content).with_context(|| format!("cannot write {name}"))?;
             println!("wrote {name}");
         }
+        stale.push(name);
     }
     if check && !stale.is_empty() {
         bail!(
