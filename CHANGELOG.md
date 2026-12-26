@@ -7,7 +7,7 @@ All notable changes to TraderSDK. Format: [Keep a Changelog](https://keepachange
 ## [0.13.0] - 2026-12-26
 On MEXC futures an order that closes a position is sent at once while your program reads the account events. Before, the adapter asked MEXC for the position first, and the price could move in that time.
 
-`tradersdk-history`, the tool that reads past public trades for backtests, now reads Gate too: 30 days of spot and 180 days of USDT-margined futures.
+`tradersdk-history`, the tool that reads past public trades for backtests, now reads Gate too: 29 days of spot and 179 days of USDT-margined futures.
 
 Code that matches on every `Venue` of `tradersdk-history` needs the two new ones.
 

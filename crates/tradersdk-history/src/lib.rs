@@ -15,8 +15,8 @@
 //! | `okx_swap` | BASE-USDT-SWAP | 3 months, qty in coins (contracts x ctVal) |
 //! | `bitget_spot` | BASEUSDT | 90 days |
 //! | `bitget_futures` | BASEUSDT USDT-FUTURES | 90 days |
-//! | `gate_spot` | BASE_USDT | 30 days |
-//! | `gate_futures` | BASE_USDT, USDT-margined | 180 days, qty in coins (contracts x quanto_multiplier) |
+//! | `gate_spot` | BASE_USDT | 29 days |
+//! | `gate_futures` | BASE_USDT, USDT-margined | 179 days, qty in coins (contracts x quanto_multiplier) |
 //! | `kraken_spot` | BASEUSD, BASEUSDT | full history |
 //! | `bitfinex_spot` | tBASEUSD, tBASEUST | full history |
 //!
@@ -199,7 +199,8 @@ pub enum HistoryError {
 
 #[derive(Debug, Clone)]
 pub struct Options {
-    /// Requests per [History::trades] call, counted per venue market.
+    /// Requests per [History::trades] call, counted per venue market. The attempts of
+    /// [Options::retries] are not counted.
     pub max_requests: u32,
     pub timeout: Duration,
     /// Extra attempts after a rate limit, a 5xx or a network error.
@@ -504,10 +505,10 @@ impl History {
         Ok(())
     }
 
-    /// GET a JSON answer: paced per venue, counted against the call budget, retried on
-    /// rate limits, 5xx and network errors, never before the time in `Retry-After`. 4xx
-    /// bodies that parse as JSON are returned so the venue code can read its own error
-    /// codes.
+    /// GET a JSON answer: paced per venue, retried on rate limits, 5xx and network
+    /// errors, never before the time in `Retry-After`. The caller takes one request from
+    /// the call budget; retries come on top. 4xx bodies that parse as JSON are returned so
+    /// the venue code can read its own error codes.
     pub(crate) async fn get(&mut self, venue: Venue, path: &str) -> Result<Value, HistoryError> {
         let url = match &self.server {
             Some(server) => format!("{server}{path}"),

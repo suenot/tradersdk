@@ -9,10 +9,10 @@ Time is integer microseconds (`ts_us`). Quantity is in coins: OKX swap contracts
 | `binance_spot` | BASEUSDT | about 2 years | 1000, by aggregate id |
 | `okx_spot` | BASE-USDT | 3 months | 100, by time then trade id |
 | `okx_swap` | BASE-USDT-SWAP | 3 months | 100, by time then trade id |
-| `bitget_spot` | BASEUSDT | 90 days | 1000, by trade id |
-| `bitget_futures` | BASEUSDT (USDT-FUTURES) | 90 days | 1000, by trade id |
-| `gate_spot` | BASE_USDT | 30 days | 1000, by page number |
-| `gate_futures` | BASE_USDT (USDT-margined) | 180 days | 1000, by offset |
+| `bitget_spot` | BASEUSDT | 89 days | 1000, by trade id |
+| `bitget_futures` | BASEUSDT (USDT-FUTURES) | 89 days | 1000, by trade id |
+| `gate_spot` | BASE_USDT | 29 days | 1000, by page number |
+| `gate_futures` | BASE_USDT (USDT-margined) | 179 days | 1000, by offset |
 | `kraken_spot` | BASEUSD, then BASEUSDT | full history | 500, forward |
 | `bitfinex_spot` | tBASEUSD, then tBASEUST | full history | 5000, forward |
 
@@ -23,8 +23,8 @@ MEXC spot is not here either. It serves about one day of trades (checked 2026-12
 ## How it reads
 
 - Requests are paced per venue (Binance, OKX, Bitget, Gate 120 ms; Kraken 1.1 s; Bitfinex 2.1 s) and retried after a rate limit, a 5xx or a network error (2 s, 5 s, 15 s). A longer `Retry-After` from the venue is respected, by later calls too; when it is over 2 minutes, calls return a rate limit error at once instead of waiting. An HTTP 418 from Binance stops the run.
-- A window older than the venue keeps is refused without a request (`out_of_range`).
-- OKX, Bitget and Gate windows are read in chunks, oldest first. A chunk is as long as about three pages of trades; a quiet market takes one request (Bitget: one per 7 days, the longest range it accepts). When the request cap (`--max-requests`, default 60) runs out, the partial chunk is dropped: the tape is gap-free from the start of the window up to `complete_to_us`, and `truncated` is set.
+- A window older than the venue keeps is refused without a request (`out_of_range`). On Bitget and Gate the limit is a day short of what the venue keeps, so that the oldest trades do not disappear during the read.
+- OKX, Bitget and Gate windows are read in chunks, oldest first. A chunk is as long as about three pages of trades; a quiet market takes one request (Bitget: one per 7 days, the longest range it accepts). When the request cap (`--max-requests`, default 60, repeated requests not counted) runs out, the partial chunk is dropped: the tape is gap-free from the start of the window up to `complete_to_us`, and `truncated` is set.
 - A trade that cannot be read is a `decode` error, not a silent gap in the tape.
 - Each venue's market list is read once per run; a base the venue does not list is answered `no_symbol` without a trades request. Delisted markets that still serve trades stay in these lists (Binance keeps them, OKX and Bitget drop both). Gate's lists are long and are not read: its first answer says that a market does not exist. `TRADERSDK_HISTORY_MARKET_LISTS=0` turns the lists off. A market a venue does not have is remembered for the rest of the run.
 - Gate futures keep the trades of a delisted contract (checked with contracts that were delisted a day before). A spot pair is gone as soon as Gate delists the coin.
