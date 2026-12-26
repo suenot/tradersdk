@@ -1,0 +1,21 @@
+[package]
+name = "tradersdk-ffi"
+version.workspace = true
+edition = "2021"
+publish = false
+description = "C library of tradersdk: every exchange behind a dozen functions"
+
+[lib]
+name = "tradersdk"
+crate-type = ["cdylib", "staticlib"]
+# The crate `tradersdk` has documentation under the same name.
+doc = false
+
+[dependencies]
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time"] }
+tradersdk-bindings = { path = "../tradersdk-bindings" }
+tradersdk-core = { path = "../tradersdk-core" }
+
+[dev-dependencies]
+tradersdk-testkit = { path = "../tradersdk-testkit" }

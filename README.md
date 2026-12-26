@@ -215,7 +215,10 @@ or pick individual crates to keep your build lean.
 | `tradersdk-warming` | Keeps the connections of adapters open, so an order does not wait for a new one; latency and a circuit breaker for each exchange |
 | `tradersdk-signal` | Signal deduplication: a repeated or outdated message is not new, also after a restart |
 | `tradersdk-api` | HTTP API for exercising adapters |
-| `tradersdk-python` | Python bindings via PyO3 |
+| `tradersdk-bindings` | What the packages for other languages share: every call and stream with JSON in and out |
+| `tradersdk-ffi` | The C library, on which any language can build |
+| `tradersdk-python` | The native module of the [Python package](bindings/python) |
+| `tradersdk-bindgen` | Writes the types and calls of every language package from the Rust types |
 | `tradersdk-utils` | Retry with growing pauses, time helpers |
 | `tradersdk-schema-export` | JSON Schema export for the shared models |
 | `tradersdk-testkit` | Test-only: a mock exchange server and the checks every adapter must pass. Not published |
@@ -348,14 +351,21 @@ curl -H "Authorization: Bearer $TRADERSDK_API_TOKEN" http://127.0.0.1:8085/api/v
 
 `HOST` and `PORT` (default `8085`) change the address. The server speaks plain HTTP, so put TLS in front of it before you open it to other machines.
 
-## Python
+## Other languages
 
-Bindings are built with PyO3 and require Python 3.9+.
+The same exchanges, calls and streams, with the types of the language. The connections, signatures and order checks stay in Rust, so a fix in an adapter reaches every language with the next version.
 
-```bash
-cd crates/tradersdk-python
-maturin develop
+| Language | Package | Needs |
+|---|---|---|
+| Python | [bindings/python](bindings/python): asyncio, typed | Python 3.9+ |
+| C, and everything that can load a C library | [crates/tradersdk-ffi](crates/tradersdk-ffi): 13 functions and one header | |
+
+```python
+async with Exchange("bybit", "swap") as exchange:
+    ticker = await exchange.ticker("BTC/USDT:USDT")
 ```
+
+[docs/BINDINGS.md](docs/BINDINGS.md) says how the packages are made and how to add a language.
 
 ## Status
 

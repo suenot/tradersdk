@@ -1,0 +1,4264 @@
+{
+  "config": {
+    "$ref": "#/definitions/ExchangeConfig"
+  },
+  "contract": 1,
+  "definitions": {
+    "AccountEvent": {
+      "description": "An event of an account.",
+      "oneOf": [
+        {
+          "description": "An order changed.",
+          "properties": {
+            "order": {
+              "$ref": "#/definitions/Order",
+              "description": "The order."
+            },
+            "type": {
+              "enum": [
+                "order"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyOrder": [
+            "type",
+            "order"
+          ],
+          "required": [
+            "order",
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "An order was executed, in part or in full.",
+          "properties": {
+            "fill": {
+              "$ref": "#/definitions/Fill",
+              "description": "The execution."
+            },
+            "type": {
+              "enum": [
+                "fill"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyOrder": [
+            "type",
+            "fill"
+          ],
+          "required": [
+            "fill",
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The connection was lost and is back. Events in between are gone: read open orders and positions again.",
+          "properties": {
+            "type": {
+              "enum": [
+                "reconnected"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyOrder": [
+            "type"
+          ],
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A message could not be read. The connection stays open.",
+          "properties": {
+            "error": {
+              "$ref": "#/definitions/ErrorInfo",
+              "description": "Why."
+            },
+            "type": {
+              "enum": [
+                "unreadable"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyOrder": [
+            "type",
+            "error"
+          ],
+          "required": [
+            "error",
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The stream ended and will not come back. This is its last event.",
+          "properties": {
+            "error": {
+              "$ref": "#/definitions/ErrorInfo",
+              "description": "Why."
+            },
+            "type": {
+              "enum": [
+                "closed"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyOrder": [
+            "type",
+            "error"
+          ],
+          "required": [
+            "error",
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "AssetBalance": {
+      "description": "One coin of an account.",
+      "properties": {
+        "asset": {
+          "description": "Coin.",
+          "type": "string"
+        },
+        "available": {
+          "description": "What a new order can use.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "total": {
+          "description": "Everything the account owns of it.",
+          "format": "decimal",
+          "type": "string"
+        }
+      },
+      "propertyOrder": [
+        "asset",
+        "total",
+        "available"
+      ],
+      "required": [
+        "asset",
+        "available",
+        "total"
+      ],
+      "type": "object"
+    },
+    "Balances": {
+      "description": "Money of an account.",
+      "properties": {
+        "assets": {
+          "description": "Coins with a balance.",
+          "items": {
+            "$ref": "#/definitions/AssetBalance"
+          },
+          "type": "array"
+        },
+        "available": {
+          "description": "Margin a new position can use, when the exchange counts it.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "currency": {
+          "description": "Currency of `equity` and `available`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "equity": {
+          "description": "Value of the account with open profit, when the exchange counts it.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "propertyOrder": [
+        "assets",
+        "equity",
+        "available",
+        "currency"
+      ],
+      "required": [
+        "assets",
+        "available",
+        "currency",
+        "equity"
+      ],
+      "type": "object"
+    },
+    "BookLevel": {
+      "description": "One price level of a book.",
+      "properties": {
+        "price": {
+          "description": "Price.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "Size at the price.",
+          "format": "decimal",
+          "type": "string"
+        }
+      },
+      "propertyOrder": [
+        "price",
+        "quantity"
+      ],
+      "required": [
+        "price",
+        "quantity"
+      ],
+      "type": "object"
+    },
+    "BookUpdateKind": {
+      "description": "Whether a book message replaces the book or patches it.",
+      "oneOf": [
+        {
+          "description": "Full replacement of the local book (initial sync or venue resend).",
+          "enum": [
+            "snapshot"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Incremental change. A level with `quantity == 0.0` is removed.",
+          "enum": [
+            "delta"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Candle": {
+      "description": "One candle.",
+      "properties": {
+        "close": {
+          "description": "Last price.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "high": {
+          "description": "Highest price.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "low": {
+          "description": "Lowest price.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "open": {
+          "description": "First price.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "open_us": {
+          "description": "Start of the candle.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "turnover": {
+          "description": "Traded value in the quote currency.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "volume": {
+          "description": "Traded size in base coins. A trade counts once.",
+          "format": "decimal",
+          "type": "string"
+        }
+      },
+      "propertyOrder": [
+        "open_us",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "turnover"
+      ],
+      "required": [
+        "close",
+        "high",
+        "low",
+        "open",
+        "open_us",
+        "turnover",
+        "volume"
+      ],
+      "type": "object"
+    },
+    "Capability": {
+      "description": "A call an adapter may support.",
+      "oneOf": [
+        {
+          "description": "`server_time_us`",
+          "enum": [
+            "server_time"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`ticker`",
+          "enum": [
+            "ticker"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`order_book`",
+          "enum": [
+            "order_book"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`candles`",
+          "enum": [
+            "candles"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`public_trades`",
+          "enum": [
+            "public_trades"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`funding_rate`",
+          "enum": [
+            "funding_rate"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`funding_history`",
+          "enum": [
+            "funding_history"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`open_interest`",
+          "enum": [
+            "open_interest"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`open_interest_history`",
+          "enum": [
+            "open_interest_history"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`balances`",
+          "enum": [
+            "balances"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`positions`",
+          "enum": [
+            "positions"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`set_leverage`",
+          "enum": [
+            "set_leverage"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`set_margin_mode`",
+          "enum": [
+            "set_margin_mode"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`position_mode` and `set_position_mode`",
+          "enum": [
+            "position_mode"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`connect_orders`",
+          "enum": [
+            "connect_orders"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`place_order`",
+          "enum": [
+            "place_order"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`edit_order`",
+          "enum": [
+            "edit_order"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`cancel_order`",
+          "enum": [
+            "cancel_order"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`cancel_all_orders`",
+          "enum": [
+            "cancel_all_orders"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`order`",
+          "enum": [
+            "get_order"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`open_orders`",
+          "enum": [
+            "open_orders"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`order_history`",
+          "enum": [
+            "order_history"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`fills`",
+          "enum": [
+            "fills"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`account_events`",
+          "enum": [
+            "account_events"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ClientIdFormat": {
+      "description": "Shape of your id of an order.",
+      "oneOf": [
+        {
+          "description": "Letters and digits.",
+          "enum": [
+            "alphanumeric"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Letters, digits, `-` and `_`.",
+          "enum": [
+            "dashed"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Digits, a positive number that fits 63 bits.",
+          "enum": [
+            "digits"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A UUID with dashes.",
+          "enum": [
+            "uuid"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "`0x` and 32 hexadecimal digits.",
+          "enum": [
+            "hex128"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ClientIdRule": {
+      "description": "What your id of an order may look like.",
+      "properties": {
+        "format": {
+          "$ref": "#/definitions/ClientIdFormat",
+          "description": "Shape of the id."
+        },
+        "max_len": {
+          "description": "Longest id, with the prefix.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "prefix": {
+          "description": "Text every id starts with. It is added when it is missing.",
+          "type": "string"
+        }
+      },
+      "propertyOrder": [
+        "format",
+        "max_len",
+        "prefix"
+      ],
+      "required": [
+        "format",
+        "max_len",
+        "prefix"
+      ],
+      "type": "object"
+    },
+    "ClosedPosition": {
+      "description": "One order sent to close a position. It has either `order` or `error`.",
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ErrorInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why the order was not placed. The position may still be open."
+        },
+        "order": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OrderAck"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The placed order."
+        },
+        "quantity": {
+          "description": "Size the order closes.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "side": {
+          "$ref": "#/definitions/PositionSide",
+          "description": "Side of the position."
+        }
+      },
+      "propertyOrder": [
+        "side",
+        "quantity",
+        "order",
+        "error"
+      ],
+      "required": [
+        "error",
+        "order",
+        "quantity",
+        "side"
+      ],
+      "type": "object"
+    },
+    "Credentials": {
+      "additionalProperties": false,
+      "description": "API key of an account.",
+      "properties": {
+        "key": {
+          "description": "API key.",
+          "type": "string",
+          "writeOnly": true
+        },
+        "passphrase": {
+          "description": "Passphrase, on exchanges that have one.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "writeOnly": true
+        },
+        "secret": {
+          "description": "Secret of the key.",
+          "type": "string",
+          "writeOnly": true
+        }
+      },
+      "propertyOrder": [
+        "key",
+        "secret",
+        "passphrase"
+      ],
+      "required": [
+        "key",
+        "secret"
+      ],
+      "type": "object"
+    },
+    "EditAck": {
+      "description": "The ids of an order after it was changed.",
+      "properties": {
+        "client_order_id": {
+          "description": "Id of the client, when the answer or the call named it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "order_id": {
+          "description": "Id of the exchange. It is a new one where the exchange replaces the order.",
+          "type": "string"
+        },
+        "ts_us": {
+          "description": "Time of the exchange.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "propertyOrder": [
+        "order_id",
+        "client_order_id",
+        "ts_us"
+      ],
+      "required": [
+        "client_order_id",
+        "order_id",
+        "ts_us"
+      ],
+      "type": "object"
+    },
+    "EntryRequest": {
+      "additionalProperties": false,
+      "description": "A position to open from an amount of margin.",
+      "properties": {
+        "client_order_id": {
+          "description": "Your id of the order.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "leverage": {
+          "description": "Leverage. 1 on spot.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": "integer"
+        },
+        "margin": {
+          "description": "Margin in the settlement currency. The position is worth margin times leverage.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "reference_price": {
+          "description": "Price to work with. Without one the ticker is read first.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "side": {
+          "$ref": "#/definitions/PositionSide",
+          "description": "Long or short."
+        },
+        "stop_loss_percent": {
+          "description": "Stop loss, in percent of price movement from the entry.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "symbol": {
+          "description": "Symbol.",
+          "type": "string"
+        },
+        "take_profit_percent": {
+          "description": "Take profit, in percent of price movement from the entry.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "propertyOrder": [
+        "symbol",
+        "side",
+        "margin",
+        "leverage",
+        "take_profit_percent",
+        "stop_loss_percent",
+        "reference_price",
+        "client_order_id"
+      ],
+      "required": [
+        "leverage",
+        "margin",
+        "side",
+        "symbol"
+      ],
+      "type": "object"
+    },
+    "ErrorInfo": {
+      "description": "An error of a call.",
+      "properties": {
+        "client_order_id": {
+          "description": "Your id of the order that the error is about. After `outcome_unknown` look the order up by it before you send another one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "code": {
+          "description": "Code of the exchange.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exchange": {
+          "description": "Name of the exchange, or `tradersdk` when no exchange is part of it.",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/ErrorKind",
+          "description": "What went wrong."
+        },
+        "message": {
+          "description": "Text of the exchange or of the library.",
+          "type": "string"
+        },
+        "retry_after_us": {
+          "description": "How long to wait before the next request.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "retryable": {
+          "description": "Whether the same call can work when it is repeated. Never true when an order may have been placed.",
+          "type": "boolean"
+        }
+      },
+      "propertyOrder": [
+        "kind",
+        "exchange",
+        "code",
+        "message",
+        "client_order_id",
+        "retry_after_us",
+        "retryable"
+      ],
+      "required": [
+        "client_order_id",
+        "code",
+        "exchange",
+        "kind",
+        "message",
+        "retry_after_us",
+        "retryable"
+      ],
+      "type": "object"
+    },
+    "ErrorKind": {
+      "description": "What went wrong, in terms a caller can act on.",
+      "oneOf": [
+        {
+          "description": "No connection could be made. The request never reached the exchange.",
+          "enum": [
+            "network"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A read got no answer in time.",
+          "enum": [
+            "timeout"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The exchange answered that it cannot serve the request now.",
+          "enum": [
+            "unavailable"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The key, the signature or the timestamp was refused, or there is no key.",
+          "enum": [
+            "authentication"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The key is valid and lacks the permission, or the IP is not allowed.",
+          "enum": [
+            "permission_denied"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Too many requests. The error says how long to wait, when it is known.",
+          "enum": [
+            "rate_limited"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Not enough balance or margin.",
+          "enum": [
+            "insufficient_funds"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The exchange does not list the symbol, or the symbol is ambiguous.",
+          "enum": [
+            "symbol_not_found"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "No order with this id.",
+          "enum": [
+            "order_not_found"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The order breaks the rules of the instrument. Nothing was sent.",
+          "enum": [
+            "invalid_order"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The exchange received the order and refused it.",
+          "enum": [
+            "order_rejected"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "No open position to act on.",
+          "enum": [
+            "position_not_found"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The answer could not be read.",
+          "enum": [
+            "invalid_response"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The call itself is wrong: a parameter is missing, misspelled or out of range. Nothing was sent.",
+          "enum": [
+            "invalid_request"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The adapter or the exchange cannot do this. Nothing was sent.",
+          "enum": [
+            "unsupported"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A request that changes state was sent and its result is unknown.\n\nThe order may exist. Look it up by the `client_order_id` of the error before sending another one.",
+          "enum": [
+            "outcome_unknown"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The WebSocket connection failed or closed.",
+          "enum": [
+            "web_socket"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Another error reported by the exchange.",
+          "enum": [
+            "exchange"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Anything else.",
+          "enum": [
+            "other"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "ExchangeConfig": {
+      "additionalProperties": false,
+      "description": "Settings of one market of one exchange.",
+      "properties": {
+        "credentials": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Credentials"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "API key of an account. Public calls work without one."
+        },
+        "http_host": {
+          "description": "Scheme and host to use instead of the REST host of the exchange.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "market_type": {
+          "$ref": "#/definitions/MarketType",
+          "description": "Spot or perpetual swaps."
+        },
+        "name": {
+          "description": "Name of the exchange, for example `bybit`.",
+          "type": "string"
+        },
+        "partner": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Partner"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Broker for whom the exchange counts the orders. Only KuCoin reads it."
+        },
+        "testnet": {
+          "default": false,
+          "description": "Use the test environment. An exchange without one is an error.",
+          "type": "boolean"
+        },
+        "ws_host": {
+          "description": "Scheme and host to use instead of the WebSocket host of the exchange.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "propertyOrder": [
+        "name",
+        "market_type",
+        "credentials",
+        "testnet",
+        "http_host",
+        "ws_host",
+        "partner"
+      ],
+      "required": [
+        "market_type",
+        "name"
+      ],
+      "type": "object"
+    },
+    "ExchangeInfo": {
+      "description": "What an exchange can do.",
+      "properties": {
+        "capabilities": {
+          "description": "The supported calls. The others are refused and send nothing.",
+          "items": {
+            "$ref": "#/definitions/Capability"
+          },
+          "type": "array"
+        },
+        "market_type": {
+          "$ref": "#/definitions/MarketType",
+          "description": "Spot or perpetual swaps."
+        },
+        "name": {
+          "description": "Name of the exchange.",
+          "type": "string"
+        },
+        "order_rules": {
+          "$ref": "#/definitions/OrderRules",
+          "description": "What an order can carry."
+        }
+      },
+      "propertyOrder": [
+        "name",
+        "market_type",
+        "capabilities",
+        "order_rules"
+      ],
+      "required": [
+        "capabilities",
+        "market_type",
+        "name",
+        "order_rules"
+      ],
+      "type": "object"
+    },
+    "ExitLeg": {
+      "description": "What became of a take profit or a stop loss.",
+      "oneOf": [
+        {
+          "description": "Not asked for.",
+          "properties": {
+            "type": {
+              "enum": [
+                "not_requested"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyOrder": [
+            "type"
+          ],
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Part of the order itself.",
+          "properties": {
+            "type": {
+              "enum": [
+                "attached"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyOrder": [
+            "type"
+          ],
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A separate order.",
+          "properties": {
+            "order_id": {
+              "description": "Its id.",
+              "type": "string"
+            },
+            "type": {
+              "enum": [
+                "placed"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyOrder": [
+            "type",
+            "order_id"
+          ],
+          "required": [
+            "order_id",
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Not placed. The position is open without it.",
+          "properties": {
+            "error": {
+              "$ref": "#/definitions/ErrorInfo",
+              "description": "Why."
+            },
+            "type": {
+              "enum": [
+                "failed"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyOrder": [
+            "type",
+            "error"
+          ],
+          "required": [
+            "error",
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ExitTrigger": {
+      "additionalProperties": false,
+      "description": "A take profit or a stop loss.",
+      "properties": {
+        "order_price": {
+          "description": "Limit price of the exit. Without one it leaves at the market price.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trigger_by": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TriggerBy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Which price is watched. Without it the exchange chooses."
+        },
+        "trigger_price": {
+          "description": "Price that sets it off.",
+          "format": "decimal",
+          "type": "string"
+        }
+      },
+      "propertyOrder": [
+        "trigger_price",
+        "order_price",
+        "trigger_by"
+      ],
+      "required": [
+        "trigger_price"
+      ],
+      "type": "object"
+    },
+    "Fee": {
+      "description": "A fee.",
+      "properties": {
+        "amount": {
+          "description": "Amount paid. Negative for a rebate.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "asset": {
+          "description": "Coin it was paid in.",
+          "type": "string"
+        }
+      },
+      "propertyOrder": [
+        "amount",
+        "asset"
+      ],
+      "required": [
+        "amount",
+        "asset"
+      ],
+      "type": "object"
+    },
+    "Fill": {
+      "description": "One execution of an order.",
+      "properties": {
+        "client_order_id": {
+          "description": "Client id of the order.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fee": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Fee"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Fee."
+        },
+        "fill_id": {
+          "description": "Id of the execution.",
+          "type": "string"
+        },
+        "is_maker": {
+          "description": "Whether the order was in the book.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "order_id": {
+          "description": "Order it belongs to.",
+          "type": "string"
+        },
+        "price": {
+          "description": "Price.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "Size.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "side": {
+          "$ref": "#/definitions/OrderSide",
+          "description": "Side of the order."
+        },
+        "symbol": {
+          "description": "Unified symbol.",
+          "type": "string"
+        },
+        "ts_us": {
+          "description": "Time of the execution.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "propertyOrder": [
+        "fill_id",
+        "order_id",
+        "client_order_id",
+        "symbol",
+        "side",
+        "price",
+        "quantity",
+        "fee",
+        "is_maker",
+        "ts_us"
+      ],
+      "required": [
+        "client_order_id",
+        "fee",
+        "fill_id",
+        "is_maker",
+        "order_id",
+        "price",
+        "quantity",
+        "side",
+        "symbol",
+        "ts_us"
+      ],
+      "type": "object"
+    },
+    "FundingRate": {
+      "description": "A funding rate.",
+      "properties": {
+        "funding_us": {
+          "description": "When the rate is or was paid.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "interval_us": {
+          "description": "Time between two payments.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "rate": {
+          "description": "Rate of one interval: 0.0001 is 0.01%.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "symbol": {
+          "description": "Unified symbol.",
+          "type": "string"
+        }
+      },
+      "propertyOrder": [
+        "symbol",
+        "rate",
+        "funding_us",
+        "interval_us"
+      ],
+      "required": [
+        "funding_us",
+        "interval_us",
+        "rate",
+        "symbol"
+      ],
+      "type": "object"
+    },
+    "Instrument": {
+      "description": "An instrument and the rules of its orders.",
+      "properties": {
+        "active": {
+          "description": "Whether the instrument trades normally. When it does not, only orders that reduce a position are sent.",
+          "type": "boolean"
+        },
+        "base": {
+          "description": "Base coin.",
+          "type": "string"
+        },
+        "contract_size": {
+          "description": "Size of one contract, in the unit of sizes. 1 on spot.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/InstrumentKind",
+          "description": "How sizes are counted."
+        },
+        "market_type": {
+          "$ref": "#/definitions/MarketType",
+          "description": "Spot or swap."
+        },
+        "max_leverage": {
+          "description": "Highest leverage.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "max_market_qty": {
+          "description": "Largest size of a market order, when it differs from `max_qty`.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_qty": {
+          "description": "Largest size of a limit order.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "min_notional": {
+          "description": "Smallest value of an order in the quote currency.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "min_qty": {
+          "description": "Smallest size of an order.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "native": {
+          "description": "Symbol of the exchange.",
+          "type": "string"
+        },
+        "native_id": {
+          "description": "Numeric or internal id, on exchanges that use one in requests.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "price_rule": {
+          "$ref": "#/definitions/PriceRule",
+          "description": "Accepted prices."
+        },
+        "qty_step": {
+          "description": "Sizes are multiples of this.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "quote": {
+          "description": "Quote currency.",
+          "type": "string"
+        },
+        "quote_step": {
+          "description": "Step of an amount given in the quote currency (spot market orders).",
+          "format": "decimal",
+          "type": "string"
+        },
+        "settle": {
+          "description": "Settlement currency of a perpetual.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "symbol": {
+          "description": "Unified symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.",
+          "type": "string"
+        }
+      },
+      "propertyOrder": [
+        "symbol",
+        "native",
+        "native_id",
+        "base",
+        "quote",
+        "settle",
+        "market_type",
+        "kind",
+        "contract_size",
+        "price_rule",
+        "qty_step",
+        "min_qty",
+        "max_qty",
+        "max_market_qty",
+        "quote_step",
+        "min_notional",
+        "max_leverage",
+        "active"
+      ],
+      "required": [
+        "active",
+        "base",
+        "contract_size",
+        "kind",
+        "market_type",
+        "max_leverage",
+        "max_market_qty",
+        "max_qty",
+        "min_notional",
+        "min_qty",
+        "native",
+        "native_id",
+        "price_rule",
+        "qty_step",
+        "quote",
+        "quote_step",
+        "settle",
+        "symbol"
+      ],
+      "type": "object"
+    },
+    "InstrumentKind": {
+      "description": "How the size and the profit of an instrument are counted.",
+      "oneOf": [
+        {
+          "description": "Coins change hands.",
+          "enum": [
+            "spot"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A perpetual settled in the quote currency. Sizes are in base coins.",
+          "enum": [
+            "linear"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A perpetual settled in the base coin. Sizes are in the quote currency.",
+          "enum": [
+            "inverse"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "Interval": {
+      "description": "Candlestick interval.\n\nAn exchange without candles of a length answers with the error `unsupported`.",
+      "enum": [
+        "1m",
+        "3m",
+        "5m",
+        "15m",
+        "30m",
+        "1h",
+        "2h",
+        "4h",
+        "6h",
+        "12h",
+        "1d",
+        "1w"
+      ],
+      "type": "string"
+    },
+    "MarginMode": {
+      "description": "Margin mode.",
+      "enum": [
+        "cross",
+        "isolated"
+      ],
+      "type": "string"
+    },
+    "MarketEvent": {
+      "description": "An event of a market.",
+      "oneOf": [
+        {
+          "description": "A trade.",
+          "properties": {
+            "price": {
+              "description": "Price.",
+              "format": "decimal",
+              "type": "string"
+            },
+            "quantity": {
+              "description": "Size in base coins.",
+              "format": "decimal",
+              "type": "string"
+            },
+            "received_us": {
+              "description": "Time the message arrived.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "symbol": {
+              "description": "Unified symbol.",
+              "type": "string"
+            },
+            "taker_side": {
+              "$ref": "#/definitions/TakerSide",
+              "description": "Side of the taker."
+            },
+            "trade_id": {
+              "description": "Id of the exchange, unique for the symbol.",
+              "type": "string"
+            },
+            "ts_us": {
+              "description": "Time of the exchange.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "enum": [
+                "trade"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyOrder": [
+            "type",
+            "symbol",
+            "trade_id",
+            "price",
+            "quantity",
+            "taker_side",
+            "ts_us",
+            "received_us"
+          ],
+          "required": [
+            "price",
+            "quantity",
+            "received_us",
+            "symbol",
+            "taker_side",
+            "trade_id",
+            "ts_us",
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The order book, whole or changed. A level with the size 0 is gone.",
+          "properties": {
+            "asks": {
+              "description": "Asks. The size is the new one, not a difference.",
+              "items": {
+                "$ref": "#/definitions/BookLevel"
+              },
+              "type": "array"
+            },
+            "bids": {
+              "description": "Bids. The size is the new one, not a difference.",
+              "items": {
+                "$ref": "#/definitions/BookLevel"
+              },
+              "type": "array"
+            },
+            "first_sequence": {
+              "description": "Number of the first change in this message.",
+              "format": "uint64",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "$ref": "#/definitions/BookUpdateKind",
+              "description": "`snapshot` replaces the book, `delta` changes it."
+            },
+            "last_sequence": {
+              "description": "Number of the last change in this message.",
+              "format": "uint64",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "previous_sequence": {
+              "description": "Number of the message before this one.",
+              "format": "uint64",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "received_us": {
+              "description": "Time the message arrived.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "symbol": {
+              "description": "Unified symbol.",
+              "type": "string"
+            },
+            "ts_us": {
+              "description": "Time of the exchange.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "enum": [
+                "book"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyOrder": [
+            "type",
+            "symbol",
+            "kind",
+            "bids",
+            "asks",
+            "first_sequence",
+            "last_sequence",
+            "previous_sequence",
+            "ts_us",
+            "received_us"
+          ],
+          "required": [
+            "asks",
+            "bids",
+            "first_sequence",
+            "kind",
+            "last_sequence",
+            "previous_sequence",
+            "received_us",
+            "symbol",
+            "ts_us",
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Part of the book is lost. Drop your copy: the next book event of the symbol is a snapshot.",
+          "properties": {
+            "symbol": {
+              "description": "Unified symbol.",
+              "type": "string"
+            },
+            "type": {
+              "enum": [
+                "gap"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyOrder": [
+            "type",
+            "symbol"
+          ],
+          "required": [
+            "symbol",
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The connection was lost and is back. Trades in between may be missing.",
+          "properties": {
+            "received_us": {
+              "description": "Time of the new connection.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": {
+              "enum": [
+                "reconnected"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyOrder": [
+            "type",
+            "received_us"
+          ],
+          "required": [
+            "received_us",
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "MarketType": {
+      "description": "Market type for trading.",
+      "enum": [
+        "spot",
+        "swap"
+      ],
+      "type": "string"
+    },
+    "MarketUnit": {
+      "description": "Unit in which an exchange takes the size of a spot market order. The library converts at the best price.",
+      "oneOf": [
+        {
+          "description": "Base coins only.",
+          "enum": [
+            "base"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Quote currency only.",
+          "enum": [
+            "quote"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Both.",
+          "enum": [
+            "either"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "OpenInterest": {
+      "description": "Open interest of a perpetual.",
+      "properties": {
+        "quantity": {
+          "description": "Open size. A long position and the short one against it count once.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "symbol": {
+          "description": "Unified symbol.",
+          "type": "string"
+        },
+        "ts_us": {
+          "description": "Time of the value.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "Open value in the quote currency.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "propertyOrder": [
+        "symbol",
+        "quantity",
+        "value",
+        "ts_us"
+      ],
+      "required": [
+        "quantity",
+        "symbol",
+        "ts_us",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Order": {
+      "description": "State of an order.",
+      "properties": {
+        "avg_price": {
+          "description": "Average price of the fills.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "client_order_id": {
+          "description": "Id given by the client.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created_us": {
+          "description": "Creation time.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "fee": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Fee"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Fee so far."
+        },
+        "filled": {
+          "description": "Filled size.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "order_id": {
+          "description": "Id of the exchange.",
+          "type": "string"
+        },
+        "order_type": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/OrderType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Type, when the library has a name for it."
+        },
+        "price": {
+          "description": "Limit price.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantity": {
+          "description": "Ordered size.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote_quantity": {
+          "description": "Ordered amount, for an order given in the quote currency.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "raw_status": {
+          "description": "Status as the exchange sent it.",
+          "type": "string"
+        },
+        "reduce_only": {
+          "description": "Whether it can only reduce a position.",
+          "type": "boolean"
+        },
+        "side": {
+          "$ref": "#/definitions/OrderSide",
+          "description": "Side."
+        },
+        "status": {
+          "$ref": "#/definitions/OrderStatus",
+          "description": "Status. `unknown` when the library has no name for it."
+        },
+        "symbol": {
+          "description": "Unified symbol.",
+          "type": "string"
+        },
+        "time_in_force": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TimeInForce"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How long the order lives."
+        },
+        "trigger_price": {
+          "description": "Trigger price.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "updated_us": {
+          "description": "Time of the last change.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "propertyOrder": [
+        "order_id",
+        "client_order_id",
+        "symbol",
+        "side",
+        "order_type",
+        "status",
+        "raw_status",
+        "price",
+        "trigger_price",
+        "quantity",
+        "quote_quantity",
+        "filled",
+        "avg_price",
+        "fee",
+        "time_in_force",
+        "reduce_only",
+        "created_us",
+        "updated_us"
+      ],
+      "required": [
+        "avg_price",
+        "client_order_id",
+        "created_us",
+        "fee",
+        "filled",
+        "order_id",
+        "order_type",
+        "price",
+        "quantity",
+        "quote_quantity",
+        "raw_status",
+        "reduce_only",
+        "side",
+        "status",
+        "symbol",
+        "time_in_force",
+        "trigger_price",
+        "updated_us"
+      ],
+      "type": "object"
+    },
+    "OrderAck": {
+      "description": "The answer to a placed order.",
+      "properties": {
+        "avg_price": {
+          "description": "Average price of the fills, when the answer says it.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "client_order_id": {
+          "description": "Your id, as it was sent. Null when the exchange takes none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "filled": {
+          "description": "Size filled so far, when the answer says it.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "order_id": {
+          "description": "Id of the exchange.",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "Size that was sent, in coins.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "side": {
+          "$ref": "#/definitions/OrderSide",
+          "description": "Side."
+        },
+        "status": {
+          "$ref": "#/definitions/OrderStatus",
+          "description": "Status in the answer. `pending` when the answer has none: the order is taken, whether it filled is not known yet."
+        },
+        "stop_loss": {
+          "$ref": "#/definitions/ExitLeg",
+          "description": "What became of the stop loss."
+        },
+        "symbol": {
+          "description": "Unified symbol.",
+          "type": "string"
+        },
+        "take_profit": {
+          "$ref": "#/definitions/ExitLeg",
+          "description": "What became of the take profit."
+        },
+        "ts_us": {
+          "description": "Time of the exchange.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "propertyOrder": [
+        "order_id",
+        "client_order_id",
+        "symbol",
+        "side",
+        "status",
+        "quantity",
+        "filled",
+        "avg_price",
+        "take_profit",
+        "stop_loss",
+        "ts_us"
+      ],
+      "required": [
+        "avg_price",
+        "client_order_id",
+        "filled",
+        "order_id",
+        "quantity",
+        "side",
+        "status",
+        "stop_loss",
+        "symbol",
+        "take_profit",
+        "ts_us"
+      ],
+      "type": "object"
+    },
+    "OrderBook": {
+      "description": "Order book.",
+      "properties": {
+        "asks": {
+          "description": "Asks, lowest first.",
+          "items": {
+            "$ref": "#/definitions/BookLevel"
+          },
+          "type": "array"
+        },
+        "bids": {
+          "description": "Bids, highest first.",
+          "items": {
+            "$ref": "#/definitions/BookLevel"
+          },
+          "type": "array"
+        },
+        "sequence": {
+          "description": "Update number of the exchange.",
+          "format": "uint64",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "symbol": {
+          "description": "Unified symbol.",
+          "type": "string"
+        },
+        "ts_us": {
+          "description": "Time of the snapshot.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "propertyOrder": [
+        "symbol",
+        "bids",
+        "asks",
+        "sequence",
+        "ts_us"
+      ],
+      "required": [
+        "asks",
+        "bids",
+        "sequence",
+        "symbol",
+        "ts_us"
+      ],
+      "type": "object"
+    },
+    "OrderRequest": {
+      "additionalProperties": false,
+      "description": "An order to place. Give its size as `quantity` or as `quote_quantity`.",
+      "properties": {
+        "client_order_id": {
+          "description": "Your id of the order. Without one the library makes it, where the exchange takes one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "leverage": {
+          "description": "Leverage of this order, where the exchange takes one with it.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "order_type": {
+          "$ref": "#/definitions/OrderType",
+          "description": "Type."
+        },
+        "position_side": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PositionSide"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The position to act on when the account holds a long and a short."
+        },
+        "price": {
+          "description": "Limit price. A buy price is rounded down and a sell price up.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantity": {
+          "description": "Size in base coins, never in contracts. On inverse perpetuals it is in the quote currency. It is rounded down to the step of the instrument.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote_quantity": {
+          "description": "Size as a value in the quote currency.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reduce_only": {
+          "default": false,
+          "description": "Only reduce a position, never open one.",
+          "type": "boolean"
+        },
+        "side": {
+          "$ref": "#/definitions/OrderSide",
+          "description": "Buy or sell."
+        },
+        "stop_loss": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ExitTrigger"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Stop loss of the new position."
+        },
+        "symbol": {
+          "description": "Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.",
+          "type": "string"
+        },
+        "take_profit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ExitTrigger"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Take profit of the new position."
+        },
+        "time_in_force": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TimeInForce"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How long the order lives. Without it, until cancelled."
+        },
+        "trigger_by": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TriggerBy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Which price sets off the trigger. Without it the exchange chooses: the first of `trigger_by` in its order rules."
+        },
+        "trigger_price": {
+          "description": "Trigger price of a stop or a take profit order.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "propertyOrder": [
+        "symbol",
+        "side",
+        "order_type",
+        "quantity",
+        "quote_quantity",
+        "price",
+        "trigger_price",
+        "trigger_by",
+        "time_in_force",
+        "reduce_only",
+        "position_side",
+        "take_profit",
+        "stop_loss",
+        "client_order_id",
+        "leverage"
+      ],
+      "required": [
+        "order_type",
+        "side",
+        "symbol"
+      ],
+      "type": "object"
+    },
+    "OrderRules": {
+      "description": "What an order of an exchange can carry.",
+      "properties": {
+        "attached_exits": {
+          "description": "Whether an order can carry its take profit and stop loss.",
+          "type": "boolean"
+        },
+        "client_id": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ClientIdRule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Your ids of orders. Null when the exchange takes none: an order that names one is then refused."
+        },
+        "leverage": {
+          "description": "Contracts whose orders carry their leverage. Elsewhere an order that names one is refused.",
+          "items": {
+            "$ref": "#/definitions/InstrumentKind"
+          },
+          "type": "array"
+        },
+        "order_types": {
+          "description": "Order types.",
+          "items": {
+            "$ref": "#/definitions/OrderType"
+          },
+          "type": "array"
+        },
+        "position_side": {
+          "description": "Whether an order can name the long or the short of a hedged account.",
+          "type": "boolean"
+        },
+        "reduce_only": {
+          "description": "Whether an order can be limited to reducing a position.",
+          "type": "boolean"
+        },
+        "spot_market_buy": {
+          "$ref": "#/definitions/MarketUnit",
+          "description": "Unit of a spot market buy."
+        },
+        "spot_market_sell": {
+          "$ref": "#/definitions/MarketUnit",
+          "description": "Unit of a spot market sell."
+        },
+        "time_in_force": {
+          "description": "Lifetimes of a limit order.",
+          "items": {
+            "$ref": "#/definitions/TimeInForce"
+          },
+          "type": "array"
+        },
+        "trigger_by": {
+          "description": "Prices that can set off a trigger. The first is taken when an order names none.",
+          "items": {
+            "$ref": "#/definitions/TriggerBy"
+          },
+          "type": "array"
+        }
+      },
+      "propertyOrder": [
+        "order_types",
+        "time_in_force",
+        "trigger_by",
+        "spot_market_buy",
+        "spot_market_sell",
+        "reduce_only",
+        "position_side",
+        "attached_exits",
+        "client_id",
+        "leverage"
+      ],
+      "required": [
+        "attached_exits",
+        "client_id",
+        "leverage",
+        "order_types",
+        "position_side",
+        "reduce_only",
+        "spot_market_buy",
+        "spot_market_sell",
+        "time_in_force",
+        "trigger_by"
+      ],
+      "type": "object"
+    },
+    "OrderSide": {
+      "description": "Order side (buy/sell).",
+      "enum": [
+        "buy",
+        "sell"
+      ],
+      "type": "string"
+    },
+    "OrderStatus": {
+      "description": "Order status.",
+      "oneOf": [
+        {
+          "description": "Order is pending (submitted but not yet accepted by exchange).",
+          "enum": [
+            "pending"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Order is created but not yet filled.",
+          "enum": [
+            "new"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Order is partially filled.",
+          "enum": [
+            "partially_filled"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Order is fully filled.",
+          "enum": [
+            "filled"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Order was cancelled.",
+          "enum": [
+            "cancelled"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Order was rejected.",
+          "enum": [
+            "rejected"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Order expired.",
+          "enum": [
+            "expired"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "The exchange sent a status this version does not know. The order may still be open: ask the exchange before acting on it.",
+          "enum": [
+            "unknown"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "OrderType": {
+      "description": "Order type.",
+      "enum": [
+        "market",
+        "limit",
+        "stop_market",
+        "stop_limit",
+        "take_profit_market",
+        "take_profit_limit",
+        "trailing_stop"
+      ],
+      "type": "string"
+    },
+    "Partner": {
+      "additionalProperties": false,
+      "description": "A broker, as the exchange has registered it.",
+      "properties": {
+        "id": {
+          "description": "Id of the partner.",
+          "type": "string"
+        },
+        "key": {
+          "description": "Key of the broker, which signs the id. It is not the key of an account.",
+          "type": "string",
+          "writeOnly": true
+        },
+        "name": {
+          "description": "Name of the broker.",
+          "type": "string"
+        }
+      },
+      "propertyOrder": [
+        "id",
+        "name",
+        "key"
+      ],
+      "required": [
+        "id",
+        "key",
+        "name"
+      ],
+      "type": "object"
+    },
+    "Position": {
+      "description": "An open position.",
+      "properties": {
+        "entry_price": {
+          "description": "Average entry price.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hedged": {
+          "description": "Whether the account can hold a long and a short at once.",
+          "type": "boolean"
+        },
+        "leverage": {
+          "description": "Leverage.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "liquidation_price": {
+          "description": "Liquidation price.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "margin": {
+          "description": "Margin of the position, in the settlement currency.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "margin_mode": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/MarginMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Cross or isolated."
+        },
+        "mark_price": {
+          "description": "Mark price.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantity": {
+          "description": "Size, always positive.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "side": {
+          "$ref": "#/definitions/PositionSide",
+          "description": "Long or short."
+        },
+        "symbol": {
+          "description": "Unified symbol.",
+          "type": "string"
+        },
+        "unrealized_pnl": {
+          "description": "Open profit, in the settlement currency.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "updated_us": {
+          "description": "Time of the last change.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "propertyOrder": [
+        "symbol",
+        "side",
+        "quantity",
+        "entry_price",
+        "mark_price",
+        "liquidation_price",
+        "leverage",
+        "margin_mode",
+        "margin",
+        "unrealized_pnl",
+        "hedged",
+        "updated_us"
+      ],
+      "required": [
+        "entry_price",
+        "hedged",
+        "leverage",
+        "liquidation_price",
+        "margin",
+        "margin_mode",
+        "mark_price",
+        "quantity",
+        "side",
+        "symbol",
+        "unrealized_pnl",
+        "updated_us"
+      ],
+      "type": "object"
+    },
+    "PositionMode": {
+      "description": "Whether an account holds one position per instrument or two.",
+      "oneOf": [
+        {
+          "description": "One position: a sell reduces a long.",
+          "enum": [
+            "one_way"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "A long and a short side by side.",
+          "enum": [
+            "hedge"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "PositionSide": {
+      "description": "Position side.",
+      "enum": [
+        "long",
+        "short"
+      ],
+      "type": "string"
+    },
+    "PreparedExit": {
+      "description": "A take profit or a stop loss after rounding.",
+      "properties": {
+        "order_price": {
+          "description": "Limit price of the exit. Null to leave at the market price.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trigger_by": {
+          "$ref": "#/definitions/TriggerBy",
+          "description": "Which price is watched."
+        },
+        "trigger_price": {
+          "description": "Price that sets it off.",
+          "format": "decimal",
+          "type": "string"
+        }
+      },
+      "propertyOrder": [
+        "trigger_price",
+        "order_price",
+        "trigger_by"
+      ],
+      "required": [
+        "order_price",
+        "trigger_by",
+        "trigger_price"
+      ],
+      "type": "object"
+    },
+    "PreparedOrder": {
+      "description": "An order after its checks and rounding. Nothing was sent.",
+      "properties": {
+        "client_order_id": {
+          "description": "Your id of the order.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "leverage": {
+          "description": "Leverage of this order.",
+          "format": "uint32",
+          "minimum": 0.0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "order_type": {
+          "$ref": "#/definitions/OrderType",
+          "description": "Type."
+        },
+        "position_side": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PositionSide"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The position of a hedged account."
+        },
+        "price": {
+          "description": "Rounded limit price. Present for limit types only.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantity": {
+          "description": "Rounded size in coins. Null when the order is sent as a value.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote_quantity": {
+          "description": "Rounded value in the quote currency. Only for a spot market order.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reduce_only": {
+          "description": "Only reduce a position.",
+          "type": "boolean"
+        },
+        "side": {
+          "$ref": "#/definitions/OrderSide",
+          "description": "Buy or sell."
+        },
+        "stop_loss": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PreparedExit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Stop loss."
+        },
+        "symbol": {
+          "description": "Unified symbol.",
+          "type": "string"
+        },
+        "take_profit": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PreparedExit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Take profit."
+        },
+        "time_in_force": {
+          "$ref": "#/definitions/TimeInForce",
+          "description": "How long the order lives."
+        },
+        "trigger_by": {
+          "$ref": "#/definitions/TriggerBy",
+          "description": "Which price sets off the trigger."
+        },
+        "trigger_price": {
+          "description": "Rounded trigger price. Present for stop and take profit types only.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "propertyOrder": [
+        "symbol",
+        "side",
+        "order_type",
+        "quantity",
+        "quote_quantity",
+        "price",
+        "trigger_price",
+        "trigger_by",
+        "time_in_force",
+        "reduce_only",
+        "position_side",
+        "take_profit",
+        "stop_loss",
+        "client_order_id",
+        "leverage"
+      ],
+      "required": [
+        "client_order_id",
+        "leverage",
+        "order_type",
+        "position_side",
+        "price",
+        "quantity",
+        "quote_quantity",
+        "reduce_only",
+        "side",
+        "stop_loss",
+        "symbol",
+        "take_profit",
+        "time_in_force",
+        "trigger_by",
+        "trigger_price"
+      ],
+      "type": "object"
+    },
+    "PriceBand": {
+      "description": "The tick of prices from `from` up to the next band.",
+      "properties": {
+        "from": {
+          "description": "Lowest price of the band.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "tick": {
+          "description": "Tick inside the band.",
+          "format": "decimal",
+          "type": "string"
+        }
+      },
+      "propertyOrder": [
+        "from",
+        "tick"
+      ],
+      "required": [
+        "from",
+        "tick"
+      ],
+      "type": "object"
+    },
+    "PriceRule": {
+      "description": "Which prices an instrument accepts.",
+      "oneOf": [
+        {
+          "description": "Multiples of one tick.",
+          "properties": {
+            "tick": {
+              "description": "The tick.",
+              "format": "decimal",
+              "type": "string"
+            },
+            "type": {
+              "enum": [
+                "tick"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyOrder": [
+            "type",
+            "tick"
+          ],
+          "required": [
+            "tick",
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "A number of significant digits. Whole numbers are always accepted.",
+          "properties": {
+            "digits": {
+              "description": "Significant digits.",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "max_decimals": {
+              "description": "Most digits after the point.",
+              "format": "uint32",
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "type": {
+              "enum": [
+                "significant_digits"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyOrder": [
+            "type",
+            "digits",
+            "max_decimals"
+          ],
+          "required": [
+            "digits",
+            "max_decimals",
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The tick depends on the price.",
+          "properties": {
+            "bands": {
+              "description": "Bands, from the lowest price up.",
+              "items": {
+                "$ref": "#/definitions/PriceBand"
+              },
+              "type": "array"
+            },
+            "type": {
+              "enum": [
+                "bands"
+              ],
+              "type": "string"
+            }
+          },
+          "propertyOrder": [
+            "type",
+            "bands"
+          ],
+          "required": [
+            "bands",
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "PublicTrade": {
+      "description": "A trade of the public tape.",
+      "properties": {
+        "id": {
+          "description": "Id of the exchange.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "price": {
+          "description": "Price.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "Size.",
+          "format": "decimal",
+          "type": "string"
+        },
+        "side": {
+          "$ref": "#/definitions/OrderSide",
+          "description": "Side of the taker."
+        },
+        "symbol": {
+          "description": "Unified symbol.",
+          "type": "string"
+        },
+        "ts_us": {
+          "description": "Time of the trade.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "propertyOrder": [
+        "id",
+        "symbol",
+        "price",
+        "quantity",
+        "side",
+        "ts_us"
+      ],
+      "required": [
+        "id",
+        "price",
+        "quantity",
+        "side",
+        "symbol",
+        "ts_us"
+      ],
+      "type": "object"
+    },
+    "TakerSide": {
+      "description": "Aggressor (taker) side of a public trade.",
+      "enum": [
+        "buy",
+        "sell",
+        "unknown"
+      ],
+      "type": "string"
+    },
+    "Ticker": {
+      "description": "Prices and 24-hour statistics of an instrument.",
+      "properties": {
+        "ask": {
+          "description": "Best ask.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bid": {
+          "description": "Best bid.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "high_24h": {
+          "description": "Highest price in 24 hours.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "index": {
+          "description": "Index price.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last": {
+          "description": "Price of the last trade.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "low_24h": {
+          "description": "Lowest price in 24 hours.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mark": {
+          "description": "Mark price.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "open_24h": {
+          "description": "Price 24 hours ago. Some exchanges send only the change since then. The price is worked out from it there, and is as exact as that change.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "symbol": {
+          "description": "Unified symbol.",
+          "type": "string"
+        },
+        "ts_us": {
+          "description": "Time of the values.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "turnover_24h": {
+          "description": "Traded value in 24 hours, in the quote currency.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "volume_24h": {
+          "description": "Traded size in 24 hours, in base coins. A trade counts once, not once for the buyer and once for the seller.",
+          "format": "decimal",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "propertyOrder": [
+        "symbol",
+        "last",
+        "bid",
+        "ask",
+        "mark",
+        "index",
+        "high_24h",
+        "low_24h",
+        "open_24h",
+        "volume_24h",
+        "turnover_24h",
+        "ts_us"
+      ],
+      "required": [
+        "ask",
+        "bid",
+        "high_24h",
+        "index",
+        "last",
+        "low_24h",
+        "mark",
+        "open_24h",
+        "symbol",
+        "ts_us",
+        "turnover_24h",
+        "volume_24h"
+      ],
+      "type": "object"
+    },
+    "TimeInForce": {
+      "description": "Time in force for orders.",
+      "oneOf": [
+        {
+          "description": "Good Till Cancelled.",
+          "enum": [
+            "gtc"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Immediate Or Cancel.",
+          "enum": [
+            "ioc"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Fill Or Kill.",
+          "enum": [
+            "fok"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Post Only (maker only).",
+          "enum": [
+            "post_only"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Good Till Crossing (post-only on some exchanges).",
+          "enum": [
+            "gtx"
+          ],
+          "type": "string"
+        }
+      ]
+    },
+    "TriggerBy": {
+      "description": "Which price sets off a trigger.",
+      "oneOf": [
+        {
+          "description": "Last trade.",
+          "enum": [
+            "last"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Mark price.",
+          "enum": [
+            "mark"
+          ],
+          "type": "string"
+        },
+        {
+          "description": "Index price.",
+          "enum": [
+            "index"
+          ],
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "error": {
+    "$ref": "#/definitions/ErrorInfo"
+  },
+  "exchanges": [
+    "binance",
+    "bingx",
+    "bitfinex",
+    "bitflyer",
+    "bitget",
+    "bithumb",
+    "bybit",
+    "cryptocom",
+    "deribit",
+    "gate",
+    "gemini",
+    "htx",
+    "hyperliquid",
+    "kraken",
+    "kucoin",
+    "lbank",
+    "mexc",
+    "okx",
+    "ourbit",
+    "phemex",
+    "upbit",
+    "weex",
+    "whitebit",
+    "xt"
+  ],
+  "info": {
+    "$ref": "#/definitions/ExchangeInfo"
+  },
+  "methods": [
+    {
+      "capability": "server_time",
+      "doc": "Clock of the exchange, in microseconds.",
+      "name": "server_time",
+      "params": {
+        "additionalProperties": false,
+        "properties": {},
+        "propertyOrder": [],
+        "type": "object"
+      },
+      "returns": {
+        "format": "int64",
+        "type": "integer"
+      },
+      "writes": false
+    },
+    {
+      "capability": null,
+      "doc": "Reach the exchange with a public request. Returns its clock in\nmicroseconds, or null where the answer has no time.",
+      "name": "ping",
+      "params": {
+        "additionalProperties": false,
+        "properties": {},
+        "propertyOrder": [],
+        "type": "object"
+      },
+      "returns": {
+        "format": "int64",
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "writes": false
+    },
+    {
+      "capability": null,
+      "doc": "All instruments of this market, at most an hour old.",
+      "name": "instruments",
+      "params": {
+        "additionalProperties": false,
+        "properties": {},
+        "propertyOrder": [],
+        "type": "object"
+      },
+      "returns": {
+        "items": {
+          "$ref": "#/definitions/Instrument"
+        },
+        "type": "array"
+      },
+      "writes": false
+    },
+    {
+      "capability": null,
+      "doc": "One instrument, by its unified symbol or the symbol of the exchange.",
+      "name": "instrument",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "description": "Unified symbol, or the symbol of the exchange.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol"
+        ],
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "$ref": "#/definitions/Instrument"
+      },
+      "writes": false
+    },
+    {
+      "capability": "ticker",
+      "doc": "Prices and 24-hour statistics.",
+      "name": "ticker",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "description": "Unified symbol, or the symbol of the exchange.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol"
+        ],
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "$ref": "#/definitions/Ticker"
+      },
+      "writes": false
+    },
+    {
+      "capability": "ticker",
+      "doc": "The best bid and ask with the fastest request that has them, and whatever\nelse it brings.",
+      "name": "best_prices",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "description": "Unified symbol, or the symbol of the exchange.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol"
+        ],
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "$ref": "#/definitions/Ticker"
+      },
+      "writes": false
+    },
+    {
+      "capability": "order_book",
+      "doc": "The best levels of the order book.",
+      "name": "order_book",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "depth": {
+            "default": 50,
+            "description": "Levels on each side.",
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "symbol": {
+            "description": "Symbol.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol",
+          "depth"
+        ],
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "$ref": "#/definitions/OrderBook"
+      },
+      "writes": false
+    },
+    {
+      "capability": "candles",
+      "doc": "Candles, oldest first.",
+      "name": "candles",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "interval": {
+            "$ref": "#/definitions/Interval",
+            "description": "Length of a candle."
+          },
+          "limit": {
+            "default": 100,
+            "description": "Most candles to return.",
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "since_us": {
+            "description": "Start of the first candle. Without it the last ones are returned.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "symbol": {
+            "description": "Symbol.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol",
+          "interval",
+          "since_us",
+          "limit"
+        ],
+        "required": [
+          "interval",
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "items": {
+          "$ref": "#/definitions/Candle"
+        },
+        "type": "array"
+      },
+      "writes": false
+    },
+    {
+      "capability": "public_trades",
+      "doc": "Last trades, oldest first.",
+      "name": "public_trades",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 100,
+            "description": "Most trades to return.",
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "symbol": {
+            "description": "Symbol.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol",
+          "limit"
+        ],
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "items": {
+          "$ref": "#/definitions/PublicTrade"
+        },
+        "type": "array"
+      },
+      "writes": false
+    },
+    {
+      "capability": "funding_rate",
+      "doc": "Next funding payment.",
+      "name": "funding_rate",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "description": "Unified symbol, or the symbol of the exchange.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol"
+        ],
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "$ref": "#/definitions/FundingRate"
+      },
+      "writes": false
+    },
+    {
+      "capability": "funding_history",
+      "doc": "Past funding payments, oldest first.",
+      "name": "funding_history",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 100,
+            "description": "Most entries to return.",
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "since_us": {
+            "description": "The first entries from this time on. Without it the newest ones.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "symbol": {
+            "description": "Symbol.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol",
+          "since_us",
+          "limit"
+        ],
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "items": {
+          "$ref": "#/definitions/FundingRate"
+        },
+        "type": "array"
+      },
+      "writes": false
+    },
+    {
+      "capability": "open_interest",
+      "doc": "Open interest now.",
+      "name": "open_interest",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "description": "Unified symbol, or the symbol of the exchange.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol"
+        ],
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "$ref": "#/definitions/OpenInterest"
+      },
+      "writes": false
+    },
+    {
+      "capability": "open_interest_history",
+      "doc": "Past open interest, oldest first.",
+      "name": "open_interest_history",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "interval": {
+            "$ref": "#/definitions/Interval",
+            "description": "Time between two entries."
+          },
+          "limit": {
+            "default": 100,
+            "description": "Most entries to return.",
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "since_us": {
+            "description": "The first entries from this time on. Without it the newest ones.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "symbol": {
+            "description": "Symbol.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol",
+          "interval",
+          "since_us",
+          "limit"
+        ],
+        "required": [
+          "interval",
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "items": {
+          "$ref": "#/definitions/OpenInterest"
+        },
+        "type": "array"
+      },
+      "writes": false
+    },
+    {
+      "capability": "balances",
+      "doc": "Money of the account.",
+      "name": "balances",
+      "params": {
+        "additionalProperties": false,
+        "properties": {},
+        "propertyOrder": [],
+        "type": "object"
+      },
+      "returns": {
+        "$ref": "#/definitions/Balances"
+      },
+      "writes": false
+    },
+    {
+      "capability": "positions",
+      "doc": "Open positions of one symbol or of all.",
+      "name": "positions",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "description": "Only this symbol.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "propertyOrder": [
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "items": {
+          "$ref": "#/definitions/Position"
+        },
+        "type": "array"
+      },
+      "writes": false
+    },
+    {
+      "capability": "set_leverage",
+      "doc": "Set the leverage of a symbol. No error when it already has this value.\n\nWhere the order rules list the contract under `leverage`, the exchange may\nkeep no such setting: it is then remembered for the next orders of this\nclient only.",
+      "name": "set_leverage",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "leverage": {
+            "description": "Leverage.",
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "symbol": {
+            "description": "Symbol.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol",
+          "leverage"
+        ],
+        "required": [
+          "leverage",
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "type": "null"
+      },
+      "writes": true
+    },
+    {
+      "capability": "set_margin_mode",
+      "doc": "Set cross or isolated margin. No error when it is already set.",
+      "name": "set_margin_mode",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "margin_mode": {
+            "$ref": "#/definitions/MarginMode",
+            "description": "Cross or isolated."
+          },
+          "symbol": {
+            "description": "Symbol.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol",
+          "margin_mode"
+        ],
+        "required": [
+          "margin_mode",
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "type": "null"
+      },
+      "writes": true
+    },
+    {
+      "capability": "position_mode",
+      "doc": "Whether the account holds one position in this symbol or two. Most\nexchanges have one mode for the whole account.",
+      "name": "position_mode",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "description": "Unified symbol, or the symbol of the exchange.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol"
+        ],
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "$ref": "#/definitions/PositionMode"
+      },
+      "writes": false
+    },
+    {
+      "capability": "position_mode",
+      "doc": "Change the position mode, for this symbol or for the whole account where\nthe exchange has one mode. No error when it is already set.",
+      "name": "set_position_mode",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "position_mode": {
+            "$ref": "#/definitions/PositionMode",
+            "description": "One position per symbol, or a long and a short."
+          },
+          "symbol": {
+            "description": "Symbol.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol",
+          "position_mode"
+        ],
+        "required": [
+          "position_mode",
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "type": "null"
+      },
+      "writes": true
+    },
+    {
+      "capability": "connect_orders",
+      "doc": "Open the connection that orders go over, and wait until it is ready.\n\nCall it once at the start. The connection stays open and comes back by\nitself. Without this call the first order opens it and goes over HTTP, and\nso does every order that finds it closed.",
+      "name": "connect_orders",
+      "params": {
+        "additionalProperties": false,
+        "properties": {},
+        "propertyOrder": [],
+        "type": "object"
+      },
+      "returns": {
+        "type": "null"
+      },
+      "writes": false
+    },
+    {
+      "capability": "place_order",
+      "doc": "Check and round an order without sending it.",
+      "name": "prepare_order",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "order": {
+            "$ref": "#/definitions/OrderRequest",
+            "description": "The order."
+          }
+        },
+        "propertyOrder": [
+          "order"
+        ],
+        "required": [
+          "order"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "$ref": "#/definitions/PreparedOrder"
+      },
+      "writes": false
+    },
+    {
+      "capability": "place_order",
+      "doc": "Place an order.\n\nThe size is rounded down to the step of the instrument. A buy price is\nrounded down and a sell price up. A take profit and a stop loss go with the\norder where the exchange allows it. Elsewhere a market entry is followed by\nseparate reduce-only orders, and the answer says what became of each; a\nlimit entry with exits is refused there.\n\nAfter the error `outcome_unknown` the order may exist. Read it with\n`order` and the client id from the error before trying again.",
+      "name": "place_order",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "order": {
+            "$ref": "#/definitions/OrderRequest",
+            "description": "The order."
+          }
+        },
+        "propertyOrder": [
+          "order"
+        ],
+        "required": [
+          "order"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "$ref": "#/definitions/OrderAck"
+      },
+      "writes": true
+    },
+    {
+      "capability": "edit_order",
+      "doc": "Change the size or the price of an open order.\n\nUse the ids of the answer from now on: some exchanges replace the order\nwith a new one.",
+      "name": "edit_order",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "client_order_id": {
+            "description": "Your id of the order.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "order_id": {
+            "description": "Id of the exchange. Give this or `client_order_id`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "price": {
+            "description": "New limit price.",
+            "format": "decimal",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "description": "New total size, with the part already filled.",
+            "format": "decimal",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "symbol": {
+            "description": "Symbol.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol",
+          "order_id",
+          "client_order_id",
+          "quantity",
+          "price"
+        ],
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "$ref": "#/definitions/EditAck"
+      },
+      "writes": true
+    },
+    {
+      "capability": "cancel_order",
+      "doc": "Cancel an order. The error `order_not_found` when it is not open.",
+      "name": "cancel_order",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "client_order_id": {
+            "description": "Your id of the order.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "order_id": {
+            "description": "Id of the exchange. Give this or `client_order_id`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "symbol": {
+            "description": "Symbol.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol",
+          "order_id",
+          "client_order_id"
+        ],
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "type": "null"
+      },
+      "writes": true
+    },
+    {
+      "capability": "cancel_all_orders",
+      "doc": "Cancel all open orders of one symbol or of all.",
+      "name": "cancel_all_orders",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "description": "Only this symbol.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "propertyOrder": [
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "type": "null"
+      },
+      "writes": true
+    },
+    {
+      "capability": "get_order",
+      "doc": "State of an order.",
+      "name": "order",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "client_order_id": {
+            "description": "Your id of the order.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "order_id": {
+            "description": "Id of the exchange. Give this or `client_order_id`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "symbol": {
+            "description": "Symbol.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol",
+          "order_id",
+          "client_order_id"
+        ],
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "$ref": "#/definitions/Order"
+      },
+      "writes": false
+    },
+    {
+      "capability": "open_orders",
+      "doc": "Open orders of one symbol or of all.",
+      "name": "open_orders",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "description": "Only this symbol.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "propertyOrder": [
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "items": {
+          "$ref": "#/definitions/Order"
+        },
+        "type": "array"
+      },
+      "writes": false
+    },
+    {
+      "capability": "order_history",
+      "doc": "Finished orders, oldest first.",
+      "name": "order_history",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 100,
+            "description": "Most entries to return.",
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "since_us": {
+            "description": "The first entries from this time on. Without it the newest ones.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "symbol": {
+            "description": "Only this symbol. Some exchanges need one.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "propertyOrder": [
+          "symbol",
+          "since_us",
+          "limit"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "items": {
+          "$ref": "#/definitions/Order"
+        },
+        "type": "array"
+      },
+      "writes": false
+    },
+    {
+      "capability": "fills",
+      "doc": "Executions, oldest first.",
+      "name": "fills",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 100,
+            "description": "Most entries to return.",
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "since_us": {
+            "description": "The first entries from this time on. Without it the newest ones.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "symbol": {
+            "description": "Only this symbol. Some exchanges need one.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "propertyOrder": [
+          "symbol",
+          "since_us",
+          "limit"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "items": {
+          "$ref": "#/definitions/Fill"
+        },
+        "type": "array"
+      },
+      "writes": false
+    },
+    {
+      "capability": "place_order",
+      "doc": "Close the position of a symbol at the market price: both sides of a hedged\naccount, or only `side`.\n\nThe error `position_not_found` when there is nothing to close.",
+      "name": "close_position",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "side": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/PositionSide"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only this side of a hedged account."
+          },
+          "symbol": {
+            "description": "Symbol.",
+            "type": "string"
+          }
+        },
+        "propertyOrder": [
+          "symbol",
+          "side"
+        ],
+        "required": [
+          "symbol"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "items": {
+          "$ref": "#/definitions/ClosedPosition"
+        },
+        "type": "array"
+      },
+      "writes": true
+    },
+    {
+      "capability": "place_order",
+      "doc": "Set the leverage and open a position worth margin times leverage at the\nmarket price.",
+      "name": "open_position",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "entry": {
+            "$ref": "#/definitions/EntryRequest",
+            "description": "The position to open."
+          }
+        },
+        "propertyOrder": [
+          "entry"
+        ],
+        "required": [
+          "entry"
+        ],
+        "type": "object"
+      },
+      "returns": {
+        "$ref": "#/definitions/OrderAck"
+      },
+      "writes": true
+    }
+  ],
+  "streams": [
+    {
+      "capability": "account_events",
+      "doc": "Order changes and executions of the account as they happen.",
+      "event": {
+        "$ref": "#/definitions/AccountEvent"
+      },
+      "name": "account_events",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "buffer": {
+            "default": 1024,
+            "description": "Events that wait for a slow reader.",
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          }
+        },
+        "propertyOrder": [
+          "buffer"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "capability": null,
+      "doc": "Trades and order book changes as they happen. The stream connects again by\nitself. When the reader is slower than the market, events wait and none is\ndropped.",
+      "event": {
+        "$ref": "#/definitions/MarketEvent"
+      },
+      "name": "market_events",
+      "params": {
+        "additionalProperties": false,
+        "properties": {
+          "book": {
+            "default": true,
+            "description": "Send the order book: a snapshot, then changes.",
+            "type": "boolean"
+          },
+          "book_depth": {
+            "description": "Levels of the book. The nearest depth the exchange has is taken.",
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "buffer": {
+            "default": 1024,
+            "description": "Events that wait for a slow reader.",
+            "format": "uint32",
+            "minimum": 0.0,
+            "type": "integer"
+          },
+          "symbols": {
+            "description": "Unified symbols, or the symbols of the exchange.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "trades": {
+            "default": true,
+            "description": "Send trades.",
+            "type": "boolean"
+          }
+        },
+        "propertyOrder": [
+          "symbols",
+          "trades",
+          "book",
+          "book_depth",
+          "buffer"
+        ],
+        "required": [
+          "symbols"
+        ],
+        "type": "object"
+      }
+    }
+  ],
+  "version": "0.13.0"
+}

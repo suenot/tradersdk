@@ -1,31 +1,112 @@
-//! Python bindings for tradersdk via PyO3.
+//! The native module of the Python package `tradersdk`: texts in, texts out.
 //!
-//! Exposes Rust-backed exchange traders to Python for HFT-grade performance.
-//! Module name: `tradersdk`
+//! `bindings/python` turns the texts into types. Nothing else imports this module.
 
+mod answer;
+
+use answer::{future, runtime};
+use pyo3::exceptions::PyException;
 use pyo3::prelude::*;
+use std::sync::Arc;
+use tradersdk_core::ExchangeError;
 
-#[macro_use]
-mod macros;
-mod bingx;
-mod bybit;
-mod models;
+pyo3::create_exception!(
+    _native,
+    Failure,
+    PyException,
+    "An error of the library. Its argument is the ErrorInfo as JSON."
+);
 
-use bingx::PyBingxTrader;
-use bybit::PyBybitTrader;
+fn failure(error: ExchangeError) -> PyErr {
+    Failure::new_err(tradersdk_bindings::error_json(&error))
+}
 
-/// tradersdk Python module.
+/// One market of one exchange.
+#[pyclass(frozen, module = "tradersdk._native")]
+struct Client(Arc<tradersdk_bindings::Client>);
+
+#[pymethods]
+impl Client {
+    #[new]
+    fn new(settings: &str) -> PyResult<Self> {
+        let _runtime = runtime().enter();
+        let client = tradersdk_bindings::Client::open(settings).map_err(failure)?;
+        Ok(Self(Arc::new(client)))
+    }
+
+    /// The ExchangeInfo as JSON.
+    #[getter]
+    fn info(&self) -> &str {
+        self.0.info()
+    }
+
+    /// Make a call. Cancelling the future stops a call that only reads.
+    fn call<'py>(
+        &self,
+        py: Python<'py>,
+        method: String,
+        params: String,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.0.clone();
+        future(py, async move {
+            client.call(&method, &params).await.map_err(failure)
+        })
+    }
+
+    /// Open a stream.
+    fn subscribe<'py>(
+        &self,
+        py: Python<'py>,
+        stream: String,
+        params: String,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let client = self.0.clone();
+        future(py, async move {
+            let events = client.subscribe(&stream, &params).await;
+            Ok(Events(Arc::new(events.map_err(failure)?)))
+        })
+    }
+
+    fn close(&self) {
+        // The connections end inside of the runtime they live in.
+        let _runtime = runtime().enter();
+        self.0.close();
+    }
+}
+
+impl Drop for Client {
+    fn drop(&mut self) {
+        self.close();
+    }
+}
+
+/// An open stream.
+#[pyclass(frozen, module = "tradersdk._native")]
+struct Events(Arc<tradersdk_bindings::Events>);
+
+#[pymethods]
+impl Events {
+    /// The next event as JSON, or None when there is none now.
+    fn take(&self) -> Option<String> {
+        self.0.take()
+    }
+
+    /// Wait for the next event. False at the end.
+    fn ready<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let events = self.0.clone();
+        future(py, async move { Ok(events.ready().await) })
+    }
+
+    fn close(&self) {
+        self.0.close();
+    }
+}
+
 #[pymodule]
-fn tradersdk(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    m.add_class::<PyBingxTrader>()?;
-    m.add_class::<PyBybitTrader>()?;
-
-    // Module metadata
-    m.add("__version__", env!("CARGO_PKG_VERSION"))?;
-    m.add(
-        "__doc__",
-        "High-performance Rust-backed exchange traders for Python",
-    )?;
-
-    Ok(())
+fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    module.add("version", tradersdk_bindings::VERSION)?;
+    module.add("exchanges", tradersdk_bindings::exchanges())?;
+    module.add("Failure", module.py().get_type::<Failure>())?;
+    module.add_class::<Client>()?;
+    module.add_class::<Events>()
 }

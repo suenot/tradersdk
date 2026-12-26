@@ -1,0 +1,11 @@
+[package]
+name = "tradersdk-bindgen"
+version.workspace = true
+edition = "2021"
+publish = false
+description = "Writes the types and calls of the packages for other languages"
+
+[dependencies]
+anyhow = "1"
+serde_json = "1"
+tradersdk-bindings = { path = "../tradersdk-bindings", features = ["contract"] }

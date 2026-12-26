@@ -218,7 +218,7 @@
           ]
         },
         {
-          "description": "Good Till Crossing (same as PostOnly on some exchanges).",
+          "description": "Good Till Crossing (post-only on some exchanges).",
           "type": "string",
           "enum": [
             "gtx"

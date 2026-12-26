@@ -1,0 +1,72 @@
+# Packages for other languages
+
+One Rust core does the work; every package is a thin layer over it.
+
+```text
+tradersdk-core, tradersdk-<exchange>     the exchanges
+        |
+tradersdk-bindings                       every call and stream, JSON in and out
+        |            |
+tradersdk-python   tradersdk-ffi         native module, C library
+        |            |
+bindings/python    any other language    types, calls and errors of the language
+```
+
+## What is written by hand and what is not
+
+`tradersdk-bindgen` reads the Rust types and the list of calls and writes:
+
+- `bindings/contract.json`: every call, stream and type as JSON Schema, with its text
+- the types, readers and calls of every language package
+
+```bash
+cargo run -p tradersdk-bindgen            # write the files
+cargo run -p tradersdk-bindgen -- --check # fail when one of them is old
+```
+
+By hand is what the generator cannot know: how the language waits, how it cancels, how it
+closes, and how its errors look.
+
+## A new call
+
+1. Add it to the trait `Exchange` in `tradersdk-core`.
+2. Add it to the list in `crates/tradersdk-bindings/src/methods.rs`. The parameters are a
+   struct in `params.rs`; its fields, in their order, become the arguments.
+3. Let the mock exchange in `crates/tradersdk-bindings/examples/mock_exchange` answer it,
+   and call it in `crates/tradersdk-bindings/tests/calls.rs`.
+4. Run the generator. Every package has the call now.
+
+## Rules every package keeps
+
+- **Amounts are exact.** They are text in JSON and the exact decimal type of the language.
+  A binary floating point number is refused where the language can tell.
+- **Times are microseconds**, in fields that end in `_us`.
+- **An order is never lost without a word.** A call that places, changes or cancels an
+  order is sent to its end even when the caller stops waiting. When the answer is lost,
+  the error has the kind `outcome_unknown` and the client order id to look it up with.
+- **Secrets are not shown.** Keys do not appear in printed settings or in errors.
+- **Closing wakes readers.** A closed stream ends for the one who waits for it.
+- **Types are complete.** The strictest type check of the language passes on the package
+  and its example.
+
+## Tests
+
+`scripts/mock_exchange.sh COMMAND` starts a mock exchange on this machine, runs the
+command with `MOCK_HTTP_HOST` and `MOCK_WS_HOST` and stops the exchange. The tests of
+every language use it, so they all see the same answers. No real exchange is contacted.
+
+| Package | Test |
+|---|---|
+| `tradersdk-bindings` | `cargo test -p tradersdk-bindings` |
+| `tradersdk-ffi` | `cargo test -p tradersdk-ffi` and `./scripts/test_c.sh` |
+| Python | `pip install ./bindings/python mypy` and `./scripts/test_python.sh` |
+
+## A new language
+
+1. Start from the C library, unless the language has a better way to call Rust.
+2. Add a file to `crates/tradersdk-bindgen/src` that writes the types and calls, and list
+   it in `main.rs`.
+3. Write the layer that waits, cancels, closes and turns errors into those of the language.
+4. Test it on the mock exchange with the same cases as `bindings/python/tests`.
+5. Add an example, a README, a row to the tables here and in the main README, and a job to
+   `.github/workflows/ci.yml`.

@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 
 /// Prices and 24-hour statistics of an instrument.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 pub struct Ticker {
     /// Unified symbol.
     pub symbol: String,
@@ -58,6 +59,7 @@ impl Ticker {
 
 /// One price level of a book.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 pub struct BookLevel {
     /// Price.
     pub price: Decimal,
@@ -82,6 +84,7 @@ pub struct OrderBook {
 
 /// One candle.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 pub struct Candle {
     /// Start of the candle.
     pub open_us: i64,
@@ -118,6 +121,7 @@ impl Candle {
 
 /// A trade of the public tape.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 pub struct PublicTrade {
     /// Id of the exchange.
     pub id: Option<String>,
@@ -135,6 +139,7 @@ pub struct PublicTrade {
 
 /// A funding rate.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 pub struct FundingRate {
     /// Unified symbol.
     pub symbol: String,
@@ -148,6 +153,7 @@ pub struct FundingRate {
 
 /// Open interest of a perpetual.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 pub struct OpenInterest {
     /// Unified symbol.
     pub symbol: String,
@@ -161,6 +167,7 @@ pub struct OpenInterest {
 
 /// One coin of an account.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 pub struct AssetBalance {
     /// Coin.
     pub asset: String,
@@ -172,6 +179,7 @@ pub struct AssetBalance {
 
 /// Money of an account.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 pub struct Balances {
     /// Coins with a balance.
     pub assets: Vec<AssetBalance>,
@@ -194,6 +202,7 @@ impl Balances {
 
 /// An open position.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 pub struct Position {
     /// Unified symbol.
     pub symbol: String,
@@ -223,6 +232,7 @@ pub struct Position {
 
 /// Whether an account holds one position per instrument or two.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum PositionMode {
     /// One position: a sell reduces a long.
@@ -233,6 +243,7 @@ pub enum PositionMode {
 
 /// A fee.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 pub struct Fee {
     /// Amount paid. Negative for a rebate.
     pub amount: Decimal,
@@ -242,6 +253,7 @@ pub struct Fee {
 
 /// State of an order.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 pub struct Order {
     /// Id of the exchange.
     pub order_id: String,
@@ -251,9 +263,9 @@ pub struct Order {
     pub symbol: String,
     /// Side.
     pub side: OrderSide,
-    /// Type. `None` when the crate has no name for it.
+    /// Type, when the library has a name for it.
     pub order_type: Option<OrderType>,
-    /// Status. [`OrderStatus::Unknown`] when the crate has no name for it.
+    /// Status. `unknown` when the library has no name for it.
     pub status: OrderStatus,
     /// Status as the exchange sent it.
     pub raw_status: String,
@@ -321,6 +333,7 @@ impl Order {
 
 /// One execution of an order.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 pub struct Fill {
     /// Id of the execution.
     pub fill_id: String,
@@ -363,6 +376,7 @@ pub enum AccountEvent {
 
 /// A call an adapter may support.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "snake_case")]
 #[repr(u8)]
 pub enum Capability {

@@ -1,0 +1,32 @@
+[package]
+name = "tradersdk-bindings"
+version.workspace = true
+edition = "2021"
+authors = ["suenot"]
+description = "What the packages of every language share: JSON calls and events over the Exchange trait"
+license = "MIT"
+repository = "https://github.com/suenot/tradersdk"
+homepage = "https://tradersdk.com"
+
+[features]
+default = ["full"]
+# All exchanges
+full = ["tradersdk-providers/full"]
+# The contract that the packages are generated from
+contract = ["dep:schemars", "tradersdk-core/json-schema"]
+
+[dependencies]
+tradersdk-core = { path = "../tradersdk-core" }
+tradersdk-providers = { path = "../tradersdk-providers", default-features = false }
+rust_decimal = { version = "1.33", features = ["serde"] }
+schemars = { version = "0.8", features = ["derive", "preserve_order", "rust_decimal"], optional = true }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.35", features = ["macros", "rt", "sync"] }
+
+[dev-dependencies]
+tradersdk-testkit = { path = "../tradersdk-testkit" }
+tokio = { version = "1.35", features = ["io-std", "io-util", "macros", "rt-multi-thread", "signal", "time"] }
+
+[[example]]
+name = "mock_exchange"

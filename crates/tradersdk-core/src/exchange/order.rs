@@ -23,6 +23,7 @@ pub enum Amount {
 
 /// Which price sets off a trigger.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "snake_case")]
 pub enum TriggerBy {
     /// Last trade.
@@ -594,8 +595,9 @@ impl OrderAck {
     }
 }
 
-/// The ids of an order after [`Exchange::edit_order`](super::Exchange::edit_order).
+/// The ids of an order after it was changed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 pub struct EditAck {
     /// Id of the exchange. It is a new one where the exchange replaces the order.
     pub order_id: String,
