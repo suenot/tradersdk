@@ -710,7 +710,7 @@
           ]
         },
         "symbol": {
-          "description": "Symbol.",
+          "description": "Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.",
           "type": "string"
         },
         "take_profit_percent": {
@@ -3348,7 +3348,7 @@
             "type": "integer"
           },
           "symbol": {
-            "description": "Symbol.",
+            "description": "Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.",
             "type": "string"
           }
         },
@@ -3393,7 +3393,7 @@
             ]
           },
           "symbol": {
-            "description": "Symbol.",
+            "description": "Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.",
             "type": "string"
           }
         },
@@ -3432,7 +3432,7 @@
             "type": "integer"
           },
           "symbol": {
-            "description": "Symbol.",
+            "description": "Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.",
             "type": "string"
           }
         },
@@ -3501,7 +3501,7 @@
             ]
           },
           "symbol": {
-            "description": "Symbol.",
+            "description": "Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.",
             "type": "string"
           }
         },
@@ -3575,7 +3575,7 @@
             ]
           },
           "symbol": {
-            "description": "Symbol.",
+            "description": "Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.",
             "type": "string"
           }
         },
@@ -3656,7 +3656,7 @@
             "type": "integer"
           },
           "symbol": {
-            "description": "Symbol.",
+            "description": "Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.",
             "type": "string"
           }
         },
@@ -3687,7 +3687,7 @@
             "description": "Cross or isolated."
           },
           "symbol": {
-            "description": "Symbol.",
+            "description": "Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.",
             "type": "string"
           }
         },
@@ -3743,7 +3743,7 @@
             "description": "One position per symbol, or a long and a short."
           },
           "symbol": {
-            "description": "Symbol.",
+            "description": "Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.",
             "type": "string"
           }
         },
@@ -3865,7 +3865,7 @@
             ]
           },
           "symbol": {
-            "description": "Symbol.",
+            "description": "Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.",
             "type": "string"
           }
         },
@@ -3908,7 +3908,7 @@
             ]
           },
           "symbol": {
-            "description": "Symbol.",
+            "description": "Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.",
             "type": "string"
           }
         },
@@ -3974,7 +3974,7 @@
             ]
           },
           "symbol": {
-            "description": "Symbol.",
+            "description": "Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.",
             "type": "string"
           }
         },
@@ -4130,7 +4130,7 @@
             "description": "Only this side of a hedged account."
           },
           "symbol": {
-            "description": "Symbol.",
+            "description": "Symbol: `BTC/USDT` on spot, `BTC/USDT:USDT` for a perpetual.",
             "type": "string"
           }
         },

@@ -1,0 +1,48 @@
+{
+  "name": "tradersdk",
+  "version": "0.13.0",
+  "description": "One API for 24 crypto exchanges: market data, orders and account streams, on a Rust core",
+  "license": "MIT",
+  "author": "suenot",
+  "homepage": "https://tradersdk.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/suenot/tradersdk.git",
+    "directory": "bindings/node"
+  },
+  "bugs": "https://github.com/suenot/tradersdk/issues",
+  "keywords": [
+    "trading",
+    "cryptocurrency",
+    "exchange",
+    "websocket",
+    "orderbook",
+    "binance",
+    "bybit"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "native"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "build:native": "node scripts/native.mjs",
+    "test": "../../scripts/test_node.sh"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^7.1.2"
+  }
+}

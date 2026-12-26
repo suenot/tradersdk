@@ -358,6 +358,7 @@ The same exchanges, calls and streams, with the types of the language. The conne
 | Language | Package | Needs |
 |---|---|---|
 | Python | [bindings/python](bindings/python): asyncio, typed | Python 3.9+ |
+| JavaScript, TypeScript | [bindings/node](bindings/node): promises, `for await`, typed | Node.js 20+ or Bun |
 | C, and everything that can load a C library | [crates/tradersdk-ffi](crates/tradersdk-ffi): 13 functions and one header | |
 
 ```python

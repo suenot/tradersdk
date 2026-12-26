@@ -34,3 +34,9 @@ __pycache__/
 .venv/
 *.so
 *.pyd
+
+# Node
+node_modules/
+*.node
+/bindings/node/dist/
+/bindings/node/build/
