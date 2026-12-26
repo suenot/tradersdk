@@ -5,13 +5,18 @@ All notable changes to TraderSDK. Format: [Keep a Changelog](https://keepachange
 ## [Unreleased]
 
 ## [0.13.0] - 2026-12-26
+On MEXC futures an order that closes a position is sent at once while your program reads the account events. Before, the adapter asked MEXC for the position first, and the price could move in that time.
+
 `tradersdk-history`, the tool that reads past public trades for backtests, now reads Gate too: 30 days of spot and 180 days of USDT-margined futures.
 
 Code that matches on every `Venue` of `tradersdk-history` needs the two new ones.
 
-New crate versions: history 0.3.0.
+New crate versions: core 0.11.1, history 0.3.0, mexc 0.2.1.
 ### Added
 - `tradersdk-history`: the venues `gate_spot` and `gate_futures`. Quantities of futures are in coins, decimal contract sizes included. The trades of a delisted futures contract can still be read; those of a delisted spot pair are gone at once. (#170)
+- For authors of adapters: `AccountFeed::on_lost` is called when the connection of the account stream is gone. (#145)
+### Changed
+- MEXC futures: while `account_events` runs, the adapter knows the open positions, and an exit goes out without a request before it. The position is still read first when no stream runs, after a lost connection until the stream is back, and when the stream has not told about the position. When MEXC refuses the exit because another position is open than the known one, the exit is sent again for the open one: the refused order was not placed. An order that opens a position still reads the margin mode and the leverage first, because MEXC does not tell when they are changed on its website. (#145)
 ### Fixed
 - `tradersdk-history`: the README said that Gate and MEXC have no trade history over REST. Both have. MEXC spot is still not offered: it keeps about one day, without trade ids and with times in whole seconds, so its trades cannot be put in order. Found and corrected by jay23606. (#170, #174)
 

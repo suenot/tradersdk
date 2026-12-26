@@ -8,7 +8,7 @@ use tradersdk_core::exchange::{ExchangeConfig, MarketType};
 use tradersdk_core::utils::hmac_sign;
 use tradersdk_core::Credentials;
 use tradersdk_mexc::MexcTrader;
-use tradersdk_testkit::{credentials, Answer, MockHttp, Request, Signature};
+use tradersdk_testkit::{credentials, Answer, MockHttp, MockWs, Request, Signature};
 
 pub const SWAP: &str = "BTC/USDT:USDT";
 pub const SPOT: &str = "BTC/USDT";
@@ -86,6 +86,26 @@ pub async fn mexc(market: MarketType) -> (MockHttp, MexcTrader) {
         .http_host(server.url())
         .ws_host(server.ws_url());
     (server, MexcTrader::with_config(config).unwrap())
+}
+
+/// A trader whose private stream is `socket`.
+pub async fn trader(market: MarketType, socket: &MockWs) -> (MockHttp, MexcTrader) {
+    let server = MockHttp::start().await;
+    mount(&server, market);
+    let config = ExchangeConfig::new(market)
+        .credentials(credentials())
+        .http_host(server.url())
+        .ws_host(socket.url());
+    (server, MexcTrader::with_config(config).unwrap())
+}
+
+/// The private stream of futures, with its answer to a sign-in.
+pub async fn futures_socket(channel: &'static str, data: &'static str) -> MockWs {
+    MockWs::start(move |frame| match frame["method"].as_str() {
+        Some("login") => vec![json!({"channel": channel, "data": data, "ts": 1})],
+        _ => Vec::new(),
+    })
+    .await
 }
 
 /// A futures order, as the order queries answer it.

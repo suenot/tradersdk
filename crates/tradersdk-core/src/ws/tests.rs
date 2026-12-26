@@ -7,6 +7,8 @@ use async_trait::async_trait;
 use flate2::write::{DeflateEncoder, GzEncoder};
 use flate2::Compression;
 use std::io::Write;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 use tokio::sync::mpsc;
@@ -238,6 +240,7 @@ struct Feed {
     url: String,
     opened: usize,
     refuse_after: usize,
+    lost: Arc<AtomicUsize>,
 }
 
 #[async_trait]
@@ -266,6 +269,10 @@ impl AccountFeed for Feed {
         out.events.push(AccountEvent::Order(order));
         Ok(())
     }
+
+    fn on_lost(&mut self) {
+        self.lost.fetch_add(1, Ordering::SeqCst);
+    }
 }
 
 #[tokio::test]
@@ -286,10 +293,12 @@ async fn an_account_feed_reconnects_says_so_and_ends_on_a_refused_key() {
             }
         }
     });
+    let lost = Arc::new(AtomicUsize::new(0));
     let feed = Feed {
         url,
         opened: 0,
         refuse_after: 2,
+        lost: lost.clone(),
     };
     let mut stream = run_account_feed(feed, 16).await.unwrap();
     let mut seen = Vec::new();
@@ -313,6 +322,7 @@ async fn an_account_feed_reconnects_says_so_and_ends_on_a_refused_key() {
             "closed Authentication"
         ]
     );
+    assert_eq!(lost.load(Ordering::SeqCst), 2);
     for expected in ["got 1", "got 2", "got 3"] {
         assert_eq!(replied.recv().await.unwrap(), expected);
     }
@@ -324,6 +334,7 @@ async fn a_refused_key_is_an_error_of_the_first_call() {
         url: String::new(),
         opened: 0,
         refuse_after: 0,
+        lost: Arc::default(),
     };
     let error = run_account_feed(feed, 16).await.unwrap_err();
     assert_eq!(error.kind(), ErrorKind::Authentication);

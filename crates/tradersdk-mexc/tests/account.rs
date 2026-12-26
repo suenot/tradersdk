@@ -2,13 +2,12 @@
 
 mod common;
 
-use common::{d, mount, spot_refused, SPOT, SWAP};
+use common::{d, futures_socket, spot_refused, trader, SPOT, SWAP};
 use prost::Message;
 use serde_json::{json, Value};
 use tradersdk_core::exchange::*;
 use tradersdk_core::utils::hmac_sign;
-use tradersdk_mexc::MexcTrader;
-use tradersdk_testkit::{credentials, Answer, MockHttp, MockWs};
+use tradersdk_testkit::{credentials, Answer, MockWs};
 
 // The messages of the spot stream, with the names and numbers of the official
 // schema, github.com/mexcdevelop/websocket-proto.
@@ -70,16 +69,6 @@ struct PrivateDeals {
     fee_currency: String,
     #[prost(int64, tag = "12")]
     time: i64,
-}
-
-async fn trader(market: MarketType, socket: &MockWs) -> (MockHttp, MexcTrader) {
-    let server = MockHttp::start().await;
-    mount(&server, market);
-    let config = ExchangeConfig::new(market)
-        .credentials(credentials())
-        .http_host(server.url())
-        .ws_host(socket.url());
-    (server, MexcTrader::with_config(config).unwrap())
 }
 
 async fn spot_socket(answer: &'static str) -> MockWs {
@@ -195,14 +184,6 @@ async fn a_refused_spot_stream_is_an_error() {
     );
     let error = mexc.account_events(16).await.err().unwrap();
     assert_eq!(error.kind(), ErrorKind::PermissionDenied, "{error}");
-}
-
-async fn futures_socket(channel: &'static str, data: &'static str) -> MockWs {
-    MockWs::start(move |frame| match frame["method"].as_str() {
-        Some("login") => vec![json!({"channel": channel, "data": data, "ts": 1})],
-        _ => Vec::new(),
-    })
-    .await
 }
 
 /// The sample of the documentation.

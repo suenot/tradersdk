@@ -45,6 +45,10 @@ pub trait AccountFeed: Send + 'static {
     /// reader and the stream goes on; another error reconnects.
     fn on_frame(&mut self, frame: Frame, out: &mut FeedOutput) -> ExchangeResult<()>;
 
+    /// The connection is gone. Forget here what is only true while the exchange
+    /// tells about changes. [`AccountFeed::open`] is called next, after a pause.
+    fn on_lost(&mut self) {}
+
     /// How often [`AccountFeed::refresh`] is called.
     fn refresh_every(&self) -> Option<Duration> {
         None
@@ -85,6 +89,7 @@ async fn keep_open(
     loop {
         let opened = Instant::now();
         let lost = read(feed, &mut connection, events).await;
+        feed.on_lost();
         tracing::warn!(error = %lost, "account stream lost, connecting again");
         if opened.elapsed() > Duration::from_secs(60) {
             backoff = Backoff::default();

@@ -4,8 +4,11 @@ mod common;
 
 use common::*;
 use serde_json::{json, Value};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 use tradersdk_core::exchange::*;
-use tradersdk_testkit::{Answer, MockHttp};
+use tradersdk_mexc::MexcTrader;
+use tradersdk_testkit::{Answer, MockHttp, MockWs, Request};
 
 const LEVERAGE: &str = "/api/v1/private/position/leverage";
 const CHANGE_LEVERAGE: &str = "/api/v1/private/position/change_leverage";
@@ -469,5 +472,225 @@ async fn lengths_mexc_has_no_candles_of_are_unsupported() {
     for interval in [Interval::M3, Interval::H2, Interval::H6, Interval::H12] {
         let error = spot.candles(SPOT, interval, None, 10).await.unwrap_err();
         assert_eq!(error.kind(), ErrorKind::Unsupported, "{interval:?}");
+    }
+}
+
+/// An account whose stream has told about its positions.
+struct Watched {
+    server: MockHttp,
+    mexc: MexcTrader,
+    socket: MockWs,
+    events: AccountStream,
+}
+
+impl Watched {
+    /// The list of open positions is `listed` when the stream starts. A later
+    /// read would find position 99 in it.
+    async fn start(listed: Value) -> Self {
+        let signed_in = AtomicBool::new(false);
+        // Only the first sign-in is answered.
+        let socket = MockWs::start(move |frame| match frame["method"].as_str() {
+            Some("login") if !signed_in.swap(true, Ordering::SeqCst) => {
+                vec![json!({"channel": "rs.login", "data": "success", "ts": 1})]
+            }
+            _ => Vec::new(),
+        })
+        .await;
+        let (server, mexc) = trader(MarketType::Swap, &socket).await;
+        accept(&server);
+        let later = ok(json!([position(99, 1, 2, 500)]));
+        server.on_each("GET", POSITIONS, vec![ok(listed), later]);
+        let events = mexc.account_events(16).await.unwrap();
+        mexc.instrument(SWAP).await.unwrap();
+        Self {
+            server,
+            mexc,
+            socket,
+            events,
+        }
+    }
+
+    /// Push a message about a position and wait until it is read.
+    async fn push(&mut self, data: Value) {
+        self.socket
+            .push(json!({"channel": "push.personal.position", "data": data, "ts": 1}));
+        // The order after it arrives after it.
+        self.socket
+            .push(json!({"channel": "push.personal.order", "data": order("5", 2), "ts": 1}));
+        let event = self.events.recv().await;
+        assert!(matches!(event, Some(AccountEvent::Order(_))), "{event:?}");
+    }
+
+    /// The requests that closing the long takes.
+    async fn close(&self) -> Vec<Request> {
+        let before = self.server.requests().len();
+        let exit = market(SWAP, OrderSide::Sell, "0.001").reduce_only(true);
+        self.mexc.place_order(&exit).await.unwrap();
+        self.server.requests().split_off(before)
+    }
+
+    /// Close the long with one request. The answer is the margin mode and the
+    /// position it names.
+    async fn close_at_once(&self) -> (Value, Value) {
+        let requests = self.close().await;
+        assert_eq!(requests.len(), 1, "{requests:?}");
+        named(&requests[0])
+    }
+
+    /// Close the long until this takes a read of the positions.
+    async fn close_when_unknown(&self) -> (Value, Value) {
+        for _ in 0..20 {
+            if let [read, order] = self.close().await.as_slice() {
+                assert_eq!(read.path, POSITIONS);
+                return named(order);
+            }
+            // The trader learns about the end of its stream a moment later.
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        panic!("the position is still known");
+    }
+
+    /// Close the long, which takes a read of the positions first.
+    async fn close_after_a_read(&self) -> (Value, Value) {
+        let requests = self.close().await;
+        let paths: Vec<&str> = requests.iter().map(|sent| sent.path.as_str()).collect();
+        assert_eq!(paths, [POSITIONS, CREATE]);
+        named(&requests[1])
+    }
+}
+
+/// The margin mode and the position that an order names.
+fn named(order: &Request) -> (Value, Value) {
+    assert_eq!(order.path, CREATE);
+    let body = order.json();
+    (body["openType"].clone(), body["positionId"].clone())
+}
+
+fn versioned(mut position: Value, version: i64) -> Value {
+    position["version"] = json!(version);
+    position
+}
+
+#[tokio::test]
+async fn a_known_position_is_closed_with_one_request() {
+    // From the list that is read when the stream starts.
+    let mut account = Watched::start(json!([position(77, 1, 1, 500)])).await;
+    assert_eq!(account.close_at_once().await, (json!(1), json!(77)));
+
+    // From an event: the position was closed, and a new one is on cross margin.
+    let mut closed = position(77, 1, 1, 0);
+    closed["state"] = json!(3);
+    account.push(closed).await;
+    account.push(position(78, 1, 2, 500)).await;
+    assert_eq!(account.close_at_once().await, (json!(2), json!(78)));
+
+    // A clone knows it too.
+    account.mexc = account.mexc.clone();
+    assert_eq!(account.close_at_once().await, (json!(2), json!(78)));
+}
+
+#[tokio::test]
+async fn an_old_message_does_not_replace_a_newer_one() {
+    let listed = versioned(position(77, 1, 1, 500), 3);
+    let mut account = Watched::start(json!([listed])).await;
+    account.push(versioned(position(77, 1, 2, 500), 2)).await;
+    assert_eq!(account.close_at_once().await, (json!(1), json!(77)));
+    account.push(versioned(position(77, 1, 2, 500), 4)).await;
+    assert_eq!(account.close_at_once().await, (json!(2), json!(77)));
+}
+
+#[tokio::test]
+async fn a_position_that_is_not_known_is_read_first() {
+    let read = (json!(2), json!(99));
+
+    // Closed.
+    let mut account = Watched::start(json!([position(77, 1, 1, 500)])).await;
+    account.push(position(77, 1, 1, 0)).await;
+    assert_eq!(account.close_after_a_read().await, read);
+
+    // Only the other side of the contract is known.
+    let account = Watched::start(json!([position(77, 2, 1, 500)])).await;
+    assert_eq!(account.close_after_a_read().await, read);
+
+    // A message that cannot be read may have been about this position.
+    let mut account = Watched::start(json!([position(77, 1, 1, 500)])).await;
+    account.push(json!({"positionId": 77})).await;
+    assert_eq!(account.close_after_a_read().await, read);
+}
+
+#[tokio::test]
+async fn nothing_is_known_without_a_stream() {
+    // The connection is lost, and the next one is not signed in yet.
+    let account = Watched::start(json!([position(77, 1, 1, 500)])).await;
+    account.socket.disconnect();
+    assert_eq!(account.close_when_unknown().await, (json!(2), json!(99)));
+
+    // The program has dropped the stream.
+    let mut account = Watched::start(json!([position(77, 1, 1, 500)])).await;
+    account.events = Watched::start(json!([])).await.events;
+    assert_eq!(account.close_when_unknown().await, (json!(2), json!(99)));
+}
+
+#[tokio::test]
+async fn an_exit_refused_for_its_position_goes_out_for_the_open_one() {
+    // The position was closed and opened again, and the stream is behind.
+    for code in [2008, 2009, 2043] {
+        let account = Watched::start(json!([position(77, 1, 1, 500)])).await;
+        account.server.on_each(
+            "POST",
+            CREATE,
+            vec![refused(code, "position"), ok(json!("739113577038255616"))],
+        );
+        let requests = account.close().await;
+        let paths: Vec<&str> = requests.iter().map(|sent| sent.path.as_str()).collect();
+        assert_eq!(paths, [CREATE, POSITIONS, CREATE]);
+        assert_eq!(named(&requests[0]), (json!(1), json!(77)));
+        assert_eq!(named(&requests[2]), (json!(2), json!(99)));
+    }
+}
+
+#[tokio::test]
+async fn an_exit_is_not_repeated_without_a_reason() {
+    let exit = market(SWAP, OrderSide::Sell, "0.001").reduce_only(true);
+    let same = json!([position(99, 1, 2, 500)]);
+    for (listed, answer, kind) in [
+        // The same position is open: the refusal stands.
+        (same.clone(), refused(2008, "position"), None),
+        // Another reason to refuse.
+        (
+            json!([position(77, 1, 1, 500)]),
+            refused(2005, "Balance insufficient"),
+            None,
+        ),
+        // The order may have been placed.
+        (
+            json!([position(77, 1, 1, 500)]),
+            Answer::text(502, "bad gateway"),
+            Some(ErrorKind::OutcomeUnknown),
+        ),
+    ] {
+        let account = Watched::start(listed).await;
+        account.server.on("POST", CREATE, answer);
+        let error = account.mexc.place_order(&exit).await.unwrap_err();
+        assert_eq!(sent(&account.server, CREATE).len(), 1, "{error}");
+        if let Some(kind) = kind {
+            assert_eq!(error.kind(), kind);
+        }
+    }
+}
+
+#[tokio::test]
+async fn an_entry_reads_the_leverage_each_time() {
+    let account = Watched::start(json!([position(77, 1, 1, 500)])).await;
+    for leverage in [50, 5] {
+        let row = json!([{"positionType": 1, "openType": 1, "leverage": leverage}]);
+        account.server.on("GET", LEVERAGE, ok(row));
+        let entry = market(SWAP, OrderSide::Buy, "0.001");
+        account.mexc.place_order(&entry).await.unwrap();
+        let body = sent(&account.server, CREATE).pop().unwrap();
+        assert_eq!(
+            (&body["openType"], &body["leverage"], &body["positionId"]),
+            (&json!(1), &json!(leverage), &Value::Null)
+        );
     }
 }

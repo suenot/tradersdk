@@ -13,6 +13,7 @@ use tradersdk_core::Credentials;
 
 use crate::api::{futures_kind, Access, Api};
 use crate::config::{HTTP, NAME};
+use crate::held::Held;
 use crate::wire::*;
 use crate::{account, history};
 
@@ -59,11 +60,15 @@ const SWAP_RULES: OrderRules = OrderRules {
 /// Rows of one page of open orders.
 const OPEN_PAGE: usize = 100;
 
+/// The `openType` of cross margin.
+const CROSS: i64 = 2;
+
 /// MEXC spot or perpetual contracts.
 #[derive(Clone)]
 pub struct MexcTrader {
     api: Api,
     cache: Arc<InstrumentCache>,
+    held: Held,
 }
 
 impl MexcTrader {
@@ -91,7 +96,12 @@ impl MexcTrader {
         Ok(Self {
             cache: config.instrument_cache(NAME),
             api: Api::new(config)?,
+            held: Held::default(),
         })
+    }
+
+    pub(crate) fn held(&self) -> &Held {
+        &self.held
     }
 
     pub(crate) fn api(&self) -> &Api {
@@ -148,10 +158,19 @@ impl MexcTrader {
                 &params,
             )
             .await?;
+        Ok(rows.into_iter().filter(PositionRow::is_open).collect())
+    }
+
+    /// The open position on this side of a contract, asked from MEXC.
+    async fn open_row(
+        &self,
+        instrument: &Instrument,
+        position_type: i64,
+    ) -> ExchangeResult<Option<PositionRow>> {
+        let rows = self.open_rows(Some(instrument)).await?;
         Ok(rows
             .into_iter()
-            .filter(|row| row.hold_vol > Decimal::ZERO)
-            .collect())
+            .find(|row| row.symbol == instrument.native && row.position_type == position_type))
     }
 
     async fn leverage_rows(&self, instrument: &Instrument) -> ExchangeResult<Vec<LeverageRow>> {
@@ -301,34 +320,17 @@ impl MexcTrader {
             None => {}
         }
 
-        // The margin mode travels with every order, so it is read from the
-        // account: from the position that closes, else from the settings.
+        // The margin mode travels with every order: that of the position that
+        // closes, else that of the settings of the account. The settings are read
+        // each time. MEXC takes the mode and the leverage as the order says, and
+        // does not tell when they are changed elsewhere.
         let position_type: i64 = match order.position_side {
             Some(PositionSide::Long) => 1,
             Some(PositionSide::Short) => 2,
             None if buy != closing => 1,
             None => 2,
         };
-        let cross = 2;
-        if closing {
-            let position = self
-                .open_rows(Some(instrument))
-                .await?
-                .into_iter()
-                .find(|row| row.symbol == instrument.native && row.position_type == position_type);
-            match position {
-                Some(position) => {
-                    body.insert("openType".into(), json!(position.open_type));
-                    let id = position.position_id.parse::<i64>().map_err(|_| {
-                        ExchangeError::invalid_response(NAME, "a position id that is no number")
-                    })?;
-                    body.insert("positionId".into(), json!(id));
-                }
-                None => {
-                    body.insert("openType".into(), json!(cross));
-                }
-            }
-        } else {
+        if !closing {
             let settings = self
                 .leverage_rows(instrument)
                 .await?
@@ -340,11 +342,40 @@ impl MexcTrader {
                     body.insert("leverage".into(), json!(settings.leverage));
                 }
                 None => {
-                    body.insert("openType".into(), json!(cross));
+                    body.insert("openType".into(), json!(CROSS));
                 }
             }
+            return self.create_contract(order, body).await;
         }
 
+        // An exit is in a hurry: no request for what the account stream has told.
+        let Some(known) = self.held.find(&instrument.native, position_type) else {
+            let position = self.open_row(instrument, position_type).await?;
+            name_position(&mut body, position.as_ref())?;
+            return self.create_contract(order, body).await;
+        };
+        name_position(&mut body, Some(&known))?;
+        let refusal = match self.create_contract(order, body.clone()).await {
+            Err(error) if is_about_the_position(&error) => error,
+            result => return result,
+        };
+        // MEXC has refused the order, so nothing was placed. When another
+        // position is open than the known one, the order goes out for that.
+        self.held.forget();
+        match self.open_row(instrument, position_type).await {
+            Ok(Some(open)) if !open.is_same_position(&known) => {
+                name_position(&mut body, Some(&open))?;
+                self.create_contract(order, body).await
+            }
+            _ => Err(refusal),
+        }
+    }
+
+    async fn create_contract(
+        &self,
+        order: &PreparedOrder,
+        body: Map<String, Value>,
+    ) -> ExchangeResult<OrderAck> {
         let created: Value = self
             .api
             .post("/api/v1/private/order/create", &Value::Object(body))
@@ -1002,6 +1033,30 @@ impl Exchange for MexcTrader {
     async fn account_events(&self, buffer: usize) -> ExchangeResult<AccountStream> {
         run_account_feed(account::Feed::new(self.clone()), buffer).await
     }
+}
+
+/// Say which position an order closes. MEXC needs a margin mode without one too.
+fn name_position(
+    body: &mut Map<String, Value>,
+    position: Option<&PositionRow>,
+) -> ExchangeResult<()> {
+    let Some(position) = position else {
+        body.insert("openType".into(), json!(CROSS));
+        return Ok(());
+    };
+    let id = position
+        .position_id
+        .parse::<i64>()
+        .map_err(|_| ExchangeError::invalid_response(NAME, "a position id that is no number"))?;
+    body.insert("openType".into(), json!(position.open_type));
+    body.insert("positionId".into(), json!(id));
+    Ok(())
+}
+
+/// The refusals of an order that names a position which is not open like that:
+/// too little to close, no such position, another margin mode or side.
+fn is_about_the_position(error: &ExchangeError) -> bool {
+    matches!(error.code(), Some("2008" | "2009" | "2043"))
 }
 
 /// The parameter that names a spot order.
