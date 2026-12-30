@@ -12,7 +12,14 @@ esac
 
 cd "$root/bindings/java"
 mock="$root/scripts/mock_exchange.sh"
+# Wait longer on transient 429/503 responses from Maven Central (Resolver 1.9 and 2.x).
+maven_retry=(
+    -Daether.connector.http.retryHandler.count=6
+    -Daether.connector.http.retryHandler.interval=10000
+    -Daether.transport.http.retryHandler.count=6
+    -Daether.transport.http.retryHandler.interval=10000
+)
 # MAVEN_ARGS is read by Maven.
-"$mock" mvn --batch-mode --no-transfer-progress clean verify
+"$mock" mvn --batch-mode --no-transfer-progress "${maven_retry[@]}" clean verify
 EXCHANGE=bybit API_KEY=test-key API_SECRET=test-secret \
     "$mock" java --enable-native-access=ALL-UNNAMED --class-path target/classes examples/Trade.java

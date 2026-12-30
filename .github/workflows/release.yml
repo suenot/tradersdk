@@ -138,6 +138,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
+          cache: maven
+          cache-dependency-path: bindings/java/pom.xml
       - uses: actions/download-artifact@v8
         with:
           name: prepared

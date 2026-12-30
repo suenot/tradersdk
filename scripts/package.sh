@@ -45,6 +45,14 @@ cp native/licenses/node.txt bindings/node/LICENSE-THIRD-PARTY.txt
     cd bindings/csharp
     dotnet pack src/TraderSdk --configuration Release --output "$root/dist"
 )
-mvn --file bindings/java/pom.xml --batch-mode --no-transfer-progress clean package -Dmaven.test.skip=true
+# Wait longer on transient 429/503 responses from Maven Central (Resolver 1.9 and 2.x).
+maven_retry=(
+    -Daether.connector.http.retryHandler.count=6
+    -Daether.connector.http.retryHandler.interval=10000
+    -Daether.transport.http.retryHandler.count=6
+    -Daether.transport.http.retryHandler.interval=10000
+)
+mvn --file bindings/java/pom.xml --batch-mode --no-transfer-progress \
+    "${maven_retry[@]}" clean package -Dmaven.test.skip=true
 cp "bindings/java/target/tradersdk-$version.jar" dist/
 ls -l dist
