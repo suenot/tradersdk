@@ -6,6 +6,9 @@ All notable changes to TraderSDK. Format: [Keep a Changelog](https://keepachange
 
 Thank you, [@KasenDing](https://github.com/KasenDing), for making releases survive a missing macOS runner.
 
+### Added
+- Market data now captures recent trades and the order book for BtcBox spot pairs. (#263)
+
 ### Changed
 - The Java build waits longer when Maven Central answers `429` or `503`, and the release job caches Maven downloads. (#273, #274, by @KasenDing)
 - Releases build both macOS targets on one runner, and a release that failed only because GitHub gave no runner is run again, up to five times. (#266, #272, by @KasenDing)
