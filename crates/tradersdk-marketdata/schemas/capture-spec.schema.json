@@ -74,8 +74,8 @@
         },
         "symbol_transform": {
           "type": "string",
-          "pattern": "^\\s*(lower|upper|strip_separators|strip_slash|dash_to_underscore|underscore_to_dash|slash_to_underscore|reverse_pair)(\\s*,\\s*(lower|upper|strip_separators|strip_slash|dash_to_underscore|underscore_to_dash|slash_to_underscore|reverse_pair))*\\s*$",
-          "description": "Comma separated steps applied in order to the ticker symbol before it goes into {symbol}: lower, upper, strip_separators (removes / - _ :), strip_slash, dash_to_underscore, underscore_to_dash, slash_to_underscore, reverse_pair (THB_USDT becomes USDT_THB). Keep the list tiny; the slash is kept as is in a URL path."
+          "pattern": "^\\s*(lower|upper|strip_separators|strip_slash|dash_to_underscore|underscore_to_dash|slash_to_underscore|reverse_pair|base)(\\s*,\\s*(lower|upper|strip_separators|strip_slash|dash_to_underscore|underscore_to_dash|slash_to_underscore|reverse_pair|base))*\\s*$",
+          "description": "Comma separated steps applied in order to the ticker symbol before it goes into {symbol}: lower, upper, strip_separators (removes / - _ :), strip_slash, dash_to_underscore, underscore_to_dash, slash_to_underscore, reverse_pair (THB_USDT becomes USDT_THB), base (BTC_JPY becomes BTC). Keep the list tiny; the slash is kept as is in a URL path."
         },
         "trades": {
           "$ref": "#/$defs/trades"
