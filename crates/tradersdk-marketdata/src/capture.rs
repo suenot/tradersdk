@@ -333,7 +333,7 @@ pub struct CaptureMarket {
     pub r#match: Option<CaptureMatch>,
     /// Comma separated steps applied to the ticker symbol before it is put into "{symbol}":
     /// lower, upper, strip_separators (removes / - _ :), strip_slash, dash_to_underscore, underscore_to_dash, slash_to_underscore,
-    /// reverse_pair (THB_USDT becomes USDT_THB).
+    /// reverse_pair (THB_USDT becomes USDT_THB), base (BTC_JPY becomes BTC).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub symbol_transform: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -386,6 +386,7 @@ const TRANSFORMS: &[&str] = &[
     "underscore_to_dash",
     "slash_to_underscore",
     "reverse_pair",
+    "base",
 ];
 
 fn apply_transform(step: &str, s: &str) -> Option<String> {
@@ -397,6 +398,7 @@ fn apply_transform(step: &str, s: &str) -> Option<String> {
         "dash_to_underscore" => s.replace('-', "_"),
         "underscore_to_dash" => s.replace('_', "-"),
         "slash_to_underscore" => s.replace('/', "_"),
+        "base" => s.split_once('_')?.0.to_owned(),
         // "THB_USDT" -> "USDT_THB": swaps the two halves around the first underscore
         "reverse_pair" => {
             let (a, b) = s.split_once('_')?;
@@ -1720,6 +1722,12 @@ mod tests {
 
     #[test]
     fn symbol_transforms_run_in_order() {
+        assert_eq!(apply_transform("base", "BTC_JPY").as_deref(), Some("BTC"));
+        let m = market(
+            r#"{"market":"spot","symbol_transform":"base,lower","book":{"url":"u/{symbol}","bids":"b","asks":"a"}}"#,
+        );
+        assert_eq!(m.transform_symbol("BTC_JPY"), "btc");
+        assert_eq!(m.transform_symbol("NOPAIR"), "nopair");
         let m = market(
             r#"{"market":"spot","symbol_transform":"lower,strip_separators","book":{"url":"u/{symbol}","bids":"b","asks":"a"}}"#,
         );

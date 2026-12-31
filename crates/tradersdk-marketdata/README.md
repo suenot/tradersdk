@@ -118,7 +118,7 @@ Meaning of the output, the same for every exchange:
 |---|---|
 | `market` | `spot` or `swap`; at least one of `trades` and `book` must be given (some venues have only one side) |
 | `match.ticker_url_contains` | binds the entry to one ticker spec entry when an exchange has several of one kind |
-| `symbol_transform` | comma separated steps on the ticker symbol before it goes into `{symbol}`: `lower`, `upper`, `strip_separators`, `dash_to_underscore`, `underscore_to_dash`, `slash_to_underscore`, `strip_slash`, `reverse_pair` (THB_USDT becomes USDT_THB). Keep it tiny |
+| `symbol_transform` | comma separated steps on the ticker symbol before it goes into `{symbol}`: `lower`, `upper`, `strip_separators`, `dash_to_underscore`, `underscore_to_dash`, `slash_to_underscore`, `strip_slash`, `reverse_pair` (THB_USDT becomes USDT_THB), `base` (BTC_JPY becomes BTC). Keep it tiny |
 | `trades.url`, `method`, `body`, `headers` | the call; `{symbol}` is percent-encoded in the URL (the slash stays) and raw in body and headers; POST allowed (Hyperliquid) |
 | `trades.root`, `shape` | rows path; `objects` / `arrays` (column indexes) / `map` (entry key via `$key`). A path segment `*` takes the first array or object entry (a key that changes per request, Kraken) |
 | `trades.flatten` | root rows are groups (HTX): path to the real trades inside each |
