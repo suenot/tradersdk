@@ -1,0 +1,28 @@
+{
+  "exchange": "btcbox",
+  "markets": [
+    {
+      "market": "spot",
+      "symbol_transform": "base,lower",
+      "trades": {
+        "url": "https://www.btcbox.co.jp/api/v1/orders?coin={symbol}",
+        "shape": "objects",
+        "id": "tid",
+        "ts": "date",
+        "ts_unit": "s",
+        "price": "price",
+        "size": "amount",
+        "size_unit": "base",
+        "note": "The type field is omitted because the taker side is unverified."
+      },
+      "book": {
+        "url": "https://www.btcbox.co.jp/api/v1/depth?coin={symbol}",
+        "bids": "bids",
+        "asks": "asks",
+        "level_shape": "arrays",
+        "price": "0",
+        "size": "1"
+      }
+    }
+  ]
+}
